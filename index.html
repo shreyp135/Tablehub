@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#0a1030">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Bedside hub</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=DM+Sans:wght@400;500;600&display=swap">
 <style>
-:root{--ink:#f6f1e7;--dim:rgba(246,241,231,.7);--faint:rgba(246,241,231,.44);--hair:rgba(246,241,231,.18);--slab:rgba(8,11,24,.52);--lamp:#f4b860;--ice:#b7d3ff;--red:#ff8a78;--serif:'Instrument Serif',Georgia,'Times New Roman',serif;--sans:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:dark}
+:root{--ink:#f6f1e7;--dim:rgba(246,241,231,.7);--faint:rgba(246,241,231,.44);--hair:rgba(246,241,231,.18);--slab:rgba(8,11,24,.52);--lamp:#f4b860;--ice:#b7d3ff;--red:#ff8a78;--serif:'Fraunces',Georgia,'Times New Roman',serif;--sans:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{background:#0a1030;color:var(--ink);font:15px/1.4 var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+body{background:#0a1030;color:var(--ink);font:16px/1.55 var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
 button,input,select{font:inherit;color:inherit}
 button{background:transparent;border:1px solid var(--hair);border-radius:999px;padding:6px 16px;cursor:pointer;min-height:40px}
 button:hover{background:rgba(255,255,255,.08)}button:active{background:rgba(255,255,255,.16)}
@@ -26,19 +26,19 @@ select option{color:#111}
 #orb .moon{position:absolute;inset:34px;filter:drop-shadow(0 0 18px rgba(205,220,255,.7))}
 #veil{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(0,0,0,.1) 40%,rgba(0,0,0,.28))}
 #haze{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(160,148,128,0),rgba(170,155,130,.9));opacity:0;transition:opacity 4s}
-#app{position:relative;height:100%;display:grid;grid-template-columns:minmax(300px,27%) minmax(0,1fr) minmax(280px,27%);gap:28px;padding:20px max(24px,env(safe-area-inset-right)) 20px max(24px,env(safe-area-inset-left))}
-.col{display:flex;flex-direction:column;min-width:0;min-height:0;gap:16px}
-.h{margin:0 0 8px;font:400 23px/1 var(--serif);display:flex;justify-content:space-between;align-items:center;gap:8px}
+#app{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:40px;padding:28px max(32px,env(safe-area-inset-right)) 28px max(32px,env(safe-area-inset-left))}
+.col{display:flex;flex-direction:column;min-width:0;min-height:0;gap:28px}
+.h{margin:0 0 14px;font:400 26px/1.1 var(--serif);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .h button{min-height:30px;padding:2px 14px;font:500 13px var(--sans)}
 #calNote{font:400 12px var(--sans);color:var(--faint)}
 .hero{position:relative;text-shadow:0 2px 24px rgba(0,0,0,.4)}
 #gear{position:absolute;right:0;top:0;min-height:32px;padding:2px 14px;font-size:13px}
-#time{display:flex;align-items:baseline;gap:.1em;font:400 clamp(64px,min(9vw,20vh),160px)/.95 var(--serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#time{display:flex;align-items:baseline;gap:.14em;font:300 clamp(60px,min(8vw,17vh),140px)/1 var(--serif);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 #ap{font:italic 400 .32em/1 var(--serif);color:var(--dim);letter-spacing:0}
 #sec{font:500 .16em/1 var(--sans);color:var(--faint)}
-#date{font:400 clamp(24px,3.4vh,34px)/1.1 var(--serif);margin-top:10px}
-#sunline,#wx{color:var(--dim);font-size:14.5px;margin-top:4px}#wx b{color:var(--ink);font-weight:600}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
+#date{font:400 clamp(22px,3.2vh,30px)/1.2 var(--serif);margin-top:18px}
+#sunline,#wx{color:var(--dim);font-size:15.5px;margin-top:8px}#wx b{color:var(--ink);font-weight:600}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .tool{display:flex;gap:8px;align-items:center;padding:6px 14px;min-height:44px;background:rgba(8,11,24,.3)}
 .tool svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .tool span{font-variant-numeric:tabular-nums;font-size:14px}
@@ -56,12 +56,12 @@ select option{color:#111}
 .rtm{top:47px;width:12px;height:12px;transform:translateX(-50%);background:var(--ice);border-radius:50%}
 .rsun{top:6px;font:500 10.5px var(--sans);color:#fff;transform:translateX(-50%);white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .scroll{overflow-y:auto;min-height:0;flex:1;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
-.ev{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--hair);align-items:baseline;font-size:14px}
+.ev{display:flex;gap:12px;padding:13px 0;border-top:1px solid var(--hair);align-items:baseline;font-size:15px}
 .ev .w{color:var(--lamp);min-width:104px;flex:none;font-size:12.5px;font-variant-numeric:tabular-nums}
 .ev .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev .src{display:none}
 .empty{color:var(--dim);font-size:14px;padding:8px 0}
-.row{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--hair)}
+.row{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--hair)}
 .row:first-child{border-top:0}
 .row .t{font:400 34px/1 var(--serif);min-width:128px;font-variant-numeric:tabular-nums}
 .row .m{flex:1;min-width:0}.row .m b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .m span{font-size:12.5px;color:var(--dim)}
@@ -75,12 +75,12 @@ select option{color:#111}
 .dh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pane{display:flex;flex-direction:column;gap:12px;min-height:280px}
 #swT{font:400 clamp(60px,14vw,96px)/1 var(--serif);font-variant-numeric:tabular-nums;text-align:center;padding:14px 0}
-#sp{position:relative;isolation:isolate;flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;padding:22px;border-radius:32px;background:var(--slab);border:1px solid var(--hair);backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2);overflow:hidden}
+#sp{position:relative;isolation:isolate;flex:1;min-height:0;display:flex;gap:36px;padding:28px;border-radius:32px;background:var(--slab);border:1px solid var(--hair);backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2);overflow:hidden}
 #sp::before{content:"";position:absolute;inset:-60px;background:var(--art,none) center/cover;filter:blur(60px) saturate(1.3);opacity:.4;z-index:-1}
 #sp.off{align-items:center;justify-content:center;text-align:center}
 #sp .join .tt{font:400 44px/1 var(--serif)}#sp .join p{color:var(--dim);margin:10px 0 18px}
-.np{display:flex;gap:22px;flex:none}
-.art{width:clamp(150px,27vh,270px);aspect-ratio:1;border-radius:16px;background:rgba(255,255,255,.1) center/cover no-repeat;flex:none;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.np{width:clamp(320px,44%,460px);flex:none;display:flex;flex-direction:column;justify-content:space-between;gap:18px}.nh{display:flex;gap:20px;align-items:center}.nt{min-width:0}.nc{display:flex;flex-direction:column;gap:10px}.browse{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;min-height:0}.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;flex:none}.evbox{display:flex;flex-direction:column;gap:22px;min-width:0}.evbox .scroll{flex:none;max-height:20vh}
+.art{width:clamp(110px,19vh,170px);aspect-ratio:1;border-radius:16px;background:rgba(255,255,255,.1) center/cover no-repeat;flex:none;box-shadow:0 14px 40px rgba(0,0,0,.45)}
 .ni{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 .tt{font:400 clamp(28px,4.6vh,44px)/1.05 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ar{color:var(--dim);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -96,27 +96,27 @@ select option{color:#111}
 .ctr .big svg{fill:currentColor;width:26px;height:26px;stroke-width:3}
 .ctr button.on{color:var(--lamp);border-color:var(--lamp)}
 .util{display:flex;gap:12px;align-items:center}.util input{flex:1;padding:0;min-height:24px;accent-color:var(--lamp)}
-.tabs{display:flex;gap:20px;border-bottom:1px solid var(--hair);flex:none;overflow:auto;scrollbar-width:none}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--hair);flex:none;overflow:auto;scrollbar-width:none}
 .tabs button{border:0;border-radius:0;padding:6px 0;min-height:40px;color:var(--dim);border-bottom:2px solid transparent;font-weight:500;white-space:nowrap}
 .tabs button:hover{background:none;color:var(--ink)}.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--lamp)}
 #spQ{flex:none;border-radius:999px;padding:8px 16px}
 #spMsg{color:var(--lamp);font-size:13.5px;flex:none}
 .bl{flex:1;min-height:0;overflow:auto;scrollbar-width:none}
-.tr{display:flex;gap:14px;align-items:center;padding:7px 6px;border-radius:14px;cursor:pointer}.tr:hover{background:rgba(255,255,255,.07)}
+.tr{display:flex;gap:16px;align-items:center;padding:10px 8px;border-radius:14px;cursor:pointer}.tr:hover{background:rgba(255,255,255,.07)}
 .th{width:46px;height:46px;border-radius:9px;background:rgba(255,255,255,.1) center/cover no-repeat;flex:none}
 .tr .m{min-width:0}.tr b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tr span{font-size:12.5px;color:var(--dim);white-space:nowrap}
 .fh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.fh .h{margin:0}
 .fctl{display:flex;gap:6px}.fctl button{min-height:32px;padding:2px 12px;font-size:12.5px}
 #rstat{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--dim);margin-top:-6px}
 #rstat i{width:8px;height:8px;border-radius:50%;background:var(--faint)}#rstat.ok i{background:#8fe3b8}#rstat.err i{background:var(--red)}
-#radarWrap{position:relative;width:100%;aspect-ratio:1;max-height:42vh;display:grid;place-items:center;margin:0 auto;flex:none}
+#radarWrap{position:relative;width:100%;aspect-ratio:1;max-height:46vh;display:grid;place-items:center;margin:0 auto;flex:none}
 #radar{display:block;touch-action:manipulation}
 #banner{position:absolute;left:50%;top:6px;transform:translate(-50%,-10px);width:min(440px,94%);background:rgba(12,16,34,.92);backdrop-filter:blur(20px);border:1px solid var(--lamp);border-radius:18px;padding:14px 16px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:5}
 #banner.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #banner .h{font:400 28px/1.1 var(--serif);color:var(--lamp);display:block;margin:0}
 #banner p{margin:5px 0 0;font-size:14px}#banner p.d{color:var(--dim);font-size:13px}
 #flist{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;scrollbar-width:none}
-.fp{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding:9px 2px;border-top:1px solid var(--hair);cursor:pointer}
+.fp{display:grid;grid-template-columns:1fr auto;column-gap:14px;padding:13px 2px;border-top:1px solid var(--hair);cursor:pointer}
 .fp .c{font-weight:600;color:var(--ice)}.fp.near .c{color:var(--lamp)}
 .fp .a{font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fp .k{grid-column:2;grid-row:1/3;align-self:center;text-align:right;font-size:12.5px;color:var(--dim)}
@@ -142,7 +142,7 @@ label{display:grid;gap:4px;font-size:13px;color:var(--dim)}label.in{display:flex
 code{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--ice);user-select:all;word-break:break-all}
 details{font-size:13px;color:var(--dim)}summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
 pre{margin:6px 0 0;padding:10px;background:rgba(0,0,0,.35);border-radius:10px;font:11.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ice);overflow:auto;user-select:text;white-space:pre}
-@media (max-aspect-ratio:1/1),(max-width:900px){body{overflow:auto}#app{height:auto;min-height:100%;grid-template-columns:1fr;padding:16px}#sp{min-height:620px}.np{flex-direction:column}.art{width:min(100%,300px)}#radarWrap{max-height:none}.g2{grid-template-columns:1fr}}
+@media (max-aspect-ratio:1/1),(max-width:900px){body{overflow:auto}#app{height:auto;min-height:100%;grid-template-columns:1fr;padding:18px}#sp{flex-direction:column;min-height:680px}.np{width:auto}.top{grid-template-columns:1fr}.evbox .scroll{max-height:none}#radarWrap{max-height:none}.g2{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){#orb{transition:none}}
 </style>
 </head>
@@ -155,25 +155,26 @@ pre{margin:6px 0 0;padding:10px;background:rgba(0,0,0,.35);border-radius:10px;fo
 
 <main id="app">
   <section class="col">
-    <header class="hero">
-      <button id="gear" type="button">Settings</button>
-      <div id="time"><span id="hm">--:--</span><span id="ap"></span><span id="sec"></span></div>
-      <div id="date">Loading</div>
-      <div id="sunline"></div>
-      <div id="wx"></div>
-    </header>
-    <div class="tools">
-      <button class="tool" id="tAl" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15zM10 21h4"/></svg><span id="cAl">No alarm</span></button>
-      <button class="tool" id="tTm" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 13V9M9.5 3h5"/></svg><span id="cTm">Timer</span></button>
-      <button class="tool" id="tSw" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M12 14l3-3M10 3h4M12 3v4"/></svg><span id="cSw">Stopwatch</span></button>
+    <div class="top">
+      <header class="hero">
+        <button id="gear" type="button">Settings</button>
+        <div id="time"><span id="hm">--:--</span><span id="ap"></span><span id="sec"></span></div>
+        <div id="date">Loading</div>
+        <div id="sunline"></div>
+        <div id="wx"></div>
+        <div class="tools">
+          <button class="tool" id="tAl" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15zM10 21h4"/></svg><span id="cAl">No alarm</span></button>
+          <button class="tool" id="tTm" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 13V9M9.5 3h5"/></svg><span id="cTm">Timer</span></button>
+          <button class="tool" id="tSw" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M12 14l3-3M10 3h4M12 3v4"/></svg><span id="cSw">Stopwatch</span></button>
+        </div>
+      </header>
+      <div class="evbox">
+        <div><h2 class="h">Next 24 hours</h2><div id="ribbon"></div></div>
+        <div><h2 class="h"><span>Up next <span id="calNote"></span></span><button id="addEvent" type="button">Add</button></h2><div class="scroll" id="evList"></div></div>
+      </div>
     </div>
-    <div><h2 class="h">Next 24 hours</h2><div id="ribbon"></div></div>
-    <div class="grow">
-      <h2 class="h"><span>Up next <span id="calNote"></span></span><button id="addEvent" type="button">Add</button></h2>
-      <div class="scroll" id="evList"></div>
-    </div>
+    <div id="sp"></div>
   </section>
-  <section class="col"><div id="sp"></div></section>
   <section class="col">
     <div class="fh"><h2 class="h">Overhead</h2><div class="fctl"><button id="bAlert" type="button">Alerts</button><button id="bDetail" type="button">Detail</button></div></div>
     <div id="rstat"><i></i><span id="stTxt">Starting</span></div>
@@ -251,19 +252,20 @@ pre{margin:6px 0 0;padding:10px;background:rgba(0,0,0,.35);border-radius:10px;fo
       <label>Units<select id="sUnits"><option value="metric">km, m, km/h</option><option value="av">nm, ft, kt</option></select></label>
     </div>
     <label>Flight relay (optional)<input type="url" id="sRelay" placeholder="https://your-relay.workers.dev" autocomplete="off"></label>
-    <label>Flightradar24 API token (optional, paid)<input type="text" id="sFr" autocomplete="off"></label>
+    <input type="hidden" id="sFr">
     <div class="acts" style="justify-content:flex-start"><button type="button" id="sTest">Test flight sources</button></div>
     <pre id="diag">Press the button to see which flight source works.</pre>
     <details><summary>When no source works: set up a free relay</summary>
-      <p class="note">Some networks or browsers block the public flight feeds. A free Cloudflare Worker fetches them for you. Create one at workers.cloudflare.com, paste this, deploy, and put its address above. It also lets the Flightradar24 token work from the browser.</p>
-      <pre>const OK=/^https:\/\/(api\.adsb\.lol|api\.airplanes\.live|opendata\.adsb\.fi|api\.adsb\.one|fr24api\.flightradar24\.com)\//;
-const C={'access-control-allow-origin':'*','access-control-allow-headers':'authorization,accept-version','access-control-allow-methods':'GET,OPTIONS'};
+      <p class="note">Some networks or browsers block the public flight feeds. A free Cloudflare Worker fetches them for you. Create one at workers.cloudflare.com, paste this, deploy, and put its address above.</p>
+      <pre>const OK=/^https:\/\/(api\.adsb\.lol|api\.airplanes\.live|opendata\.adsb\.fi|api\.adsb\.one|globe\.airplanes\.live|globe\.adsb\.fi|opensky-network\.org|hexdb\.io)\//;
+const O={'api.airplanes.live':'https://globe.airplanes.live','opendata.adsb.fi':'https://globe.adsb.fi','globe.airplanes.live':'https://globe.airplanes.live','globe.adsb.fi':'https://globe.adsb.fi'};
+const C={'access-control-allow-origin':'*','access-control-allow-methods':'GET,OPTIONS'};
 export default{async fetch(q){
   if(q.method==='OPTIONS')return new Response(null,{headers:C});
   const t=new URL(q.url).searchParams.get('u');
   if(!OK.test(t||''))return new Response('blocked',{status:400,headers:C});
-  const h={'user-agent':'bedside-hub'};
-  for(const k of ['authorization','accept-version'])if(q.headers.get(k))h[k]=q.headers.get(k);
+  const h={'user-agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36',accept:'application/json'};
+  const o=O[new URL(t).host];if(o){h.origin=o;h.referer=o+'/'}
   const r=await fetch(t,{headers:h});
   return new Response(r.body,{status:r.status,headers:Object.assign({'content-type':'application/json'},C)});
 }}</pre></details>
@@ -762,21 +764,31 @@ async function pullWeather(){
 
 /* ---------- flights + radar ---------- */
 const AIR={IGO:'IndiGo',AIC:'Air India',AXB:'Air India Express',VTI:'Vistara',SEJ:'SpiceJet',AKJ:'Akasa Air',IAD:'AIX Connect',LLR:'Alliance Air',SDG:'Star Air',FLY:'Fly91',UAE:'Emirates',QTR:'Qatar Airways',ETD:'Etihad',FDB:'flydubai',ABY:'Air Arabia',OMA:'Oman Air',GFA:'Gulf Air',SVA:'Saudia',KAC:'Kuwait Airways',SIA:'Singapore Airlines',THA:'Thai Airways',MAS:'Malaysia Airlines',CPA:'Cathay Pacific',BAW:'British Airways',VIR:'Virgin Atlantic',DLH:'Lufthansa',AFR:'Air France',KLM:'KLM',SWR:'Swiss',THY:'Turkish Airlines',AAL:'American Airlines',UAL:'United',DAL:'Delta',ACA:'Air Canada',QFA:'Qantas',ANA:'ANA',JAL:'Japan Airlines',KAL:'Korean Air',CES:'China Eastern',CSN:'China Southern',UBG:'US-Bangla',BBC:'Biman Bangladesh',ALK:'SriLankan',FDX:'FedEx',UPS:'UPS',GTI:'Atlas Air',BOX:'AeroLogic',IFC:'Indian Air Force'};
+const bbox=()=>{const dk=S.radiusKm/111,dl=dk/Math.cos(S.lat*RAD);return [S.lat-dk,S.lon-dl,S.lat+dk,S.lon+dl].map(v=>v.toFixed(3))};
 const SOURCES=[
-  ['adsb.lol',(la,lo,nm)=>'https://api.adsb.lol/v2/point/'+la+'/'+lo+'/'+nm],
+  ['globe.adsb.fi',(la,lo,nm)=>'https://globe.adsb.fi/re-api/?json&circle='+la+','+lo+','+nm],
+  ['globe.airplanes.live',(la,lo,nm)=>'https://globe.airplanes.live/re-api/?json&circle='+la+','+lo+','+nm],
   ['airplanes.live',(la,lo,nm)=>'https://api.airplanes.live/v2/point/'+la+'/'+lo+'/'+nm],
   ['adsb.fi',(la,lo,nm)=>'https://opendata.adsb.fi/api/v2/lat/'+la+'/lon/'+lo+'/dist/'+nm],
-  ['adsb.one',(la,lo,nm)=>'https://api.adsb.one/v2/point/'+la+'/'+lo+'/'+nm]
+  ['adsb.one',(la,lo,nm)=>'https://api.adsb.one/v2/point/'+la+'/'+lo+'/'+nm],
+  ['OpenSky',()=>{const b=bbox();return 'https://opensky-network.org/api/states/all?lamin='+b[0]+'&lomin='+b[1]+'&lamax='+b[2]+'&lomax='+b[3]},
+    j=>(j.states||[]).map(x=>({hex:x[0],flight:(x[1]||'').trim(),lat:x[6],lon:x[5],alt_baro:x[8]?'ground':x[7]!=null?x[7]*3.28084:null,gs:x[9]!=null?x[9]*1.94384:null,track:x[10]||0,baro_rate:x[11]!=null?x[11]*196.85:null}))],
+  ['adsb.lol',(la,lo,nm)=>'https://api.adsb.lol/v2/point/'+la+'/'+lo+'/'+nm]
 ];
-let DIAG=[];
-function feedFetch(u,h){return S.relay?fetch(S.relay+(S.relay.includes('?')?'&':'?')+'u='+encodeURIComponent(u),{cache:'no-store',headers:h}):fetch(u,{cache:'no-store',headers:h})}
-async function tryFeed(name,url,h,conv){
-  try{
-    const r=await feedFetch(url,h);
-    if(!r.ok){DIAG.push([name,'HTTP '+r.status]);return null}
-    const j=await r.json(),list=conv?conv(j):(j.ac||j.aircraft||[]);
-    DIAG.push([name,'ok, '+list.length+' aircraft']);return list;
-  }catch(e){DIAG.push([name,S.relay?'relay not reachable':'blocked by the browser or network']);return null}
+const WAYS=[['direct',u=>u],['allorigins',u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u)],['codetabs',u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)]];
+let DIAG=[],WAY={};
+async function getJson(name,url){
+  const ways=S.relay?[['relay',u=>S.relay+(S.relay.includes('?')?'&':'?')+'u='+encodeURIComponent(u)]]:WAYS.slice();
+  const first=ways.findIndex(w=>w[0]===WAY[name]);if(first>0)ways.unshift(ways.splice(first,1)[0]);
+  const errs=[];
+  for(const w of ways){
+    try{
+      const r=await fetch(w[1](url),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(9000):undefined});
+      if(!r.ok){errs.push(w[0]+' HTTP '+r.status);continue}
+      const j=await r.json();WAY[name]=w[0];DIAG.push([name,'ok via '+w[0]]);return j;
+    }catch(e){errs.push(w[0]+' failed')}
+  }
+  DIAG.push([name,errs.join(', ')]);return null;
 }
 const COMP=['N','NE','E','SE','S','SW','W','NW'];
 const compass=b=>COMP[Math.round(((b%360)+360)%360/45)%8];
@@ -843,14 +855,14 @@ function drawRadar(ts){
   ctx.lineWidth=1;
   for(let i=1;i<=3;i++){
     ctx.strokeStyle='rgba(255,255,255,'+(i===3?.3:.13)+')';ctx.beginPath();ctx.arc(c,c,rp*i/3,0,6.283);ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='10px "Schibsted Grotesk",sans-serif';ctx.textAlign='left';
+    ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='10px "DM Sans",sans-serif';ctx.textAlign='left';
     ctx.fillText(fDist(S.radiusKm*i/3),c+rp*i/3*.7071+4,c-rp*i/3*.7071-3);
   }
   for(let a=0;a<360;a+=30){
     const r0=rp,r1=rp+(a%90===0?0:6),rr=a*RAD;
     ctx.strokeStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.moveTo(c+Math.sin(rr)*(rp-6),c-Math.cos(rr)*(rp-6));ctx.lineTo(c+Math.sin(rr)*(rp),c-Math.cos(rr)*(rp));ctx.stroke();
   }
-  ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='500 12px "Schibsted Grotesk",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='500 12px "DM Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   [['N',0],['E',90],['S',180],['W',270]].forEach(p=>{ctx.fillText(p[0],c+Math.sin(p[1]*RAD)*(rp+16),c-Math.cos(p[1]*RAD)*(rp+16))});
   ctx.textBaseline='alphabetic';
   const ar=rp*S.alertKm/S.radiusKm;
@@ -882,9 +894,9 @@ function drawRadar(ts){
     ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(f.trk*RAD);ctx.scale(.9,.9);ctx.translate(-12,-12);
     ctx.shadowColor=col;ctx.shadowBlur=10;ctx.fillStyle=col;ctx.fill(PLANE);ctx.restore();
     if(near){ctx.strokeStyle='rgba(255,196,107,'+(.6*(1-pr))+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p[0],p[1],10+pr*14,0,6.283);ctx.stroke()}
-    ctx.textAlign='left';ctx.font='500 11px "Schibsted Grotesk",sans-serif';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=4;
+    ctx.textAlign='left';ctx.font='500 11px "DM Sans",sans-serif';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=4;
     if(fi<6)ctx.fillText(f.call||f.hex,p[0]+14,p[1]-1);
-    ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='10px "Schibsted Grotesk",sans-serif';if(fi<6)ctx.fillText(fAltS(f.alt),p[0]+14,p[1]+11);
+    ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='10px "DM Sans",sans-serif';if(fi<6)ctx.fillText(fAltS(f.alt),p[0]+14,p[1]+11);
     ctx.shadowBlur=0;
     R.hit.push({hex:f.hex,x:p[0],y:p[1]});
   });
@@ -893,22 +905,18 @@ R.c.addEventListener('pointerdown',e=>{
   const r=R.c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   let best=null,bd=34;
   R.hit.forEach(h=>{const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}});
-  if(best)showFlight(best.hex);
+  if(best)showFlight(best.hex);else $('banner').classList.remove('show');
 });
 
 function setStatus(kind,txt){$('rstat').className=kind;$('stTxt').textContent=txt}
 async function pullFlights(){
   if(pulling)return;pulling=true;DIAG=[];
   const nm=clamp(Math.round(S.radiusKm/1.852),5,250),la=S.lat.toFixed(4),lo=S.lon.toFixed(4);
-  let list=null,src='';
-  if(S.fr24){
-    const dk=S.radiusKm/111,dl=dk/Math.cos(S.lat*RAD),b=[S.lat+dk,S.lat-dk,S.lon-dl,S.lon+dl].map(v=>v.toFixed(3)).join(',');
-    list=await tryFeed('Flightradar24','https://fr24api.flightradar24.com/api/live/flight-positions/full?bounds='+b,{Authorization:'Bearer '+S.fr24,'Accept-Version':'v1',Accept:'application/json'},j=>(j.data||[]).map(x=>({hex:x.hex,flight:x.callsign||x.flight,r:x.reg,desc:x.type,alt_baro:x.alt>0?x.alt:'ground',gs:x.gs,track:x.track,lat:x.lat,lon:x.lon,baro_rate:x.vspeed,_route:x.orig_iata&&x.dest_iata?x.orig_iata+' to '+x.dest_iata:''})));
-    if(list)src='Flightradar24';
-  }
-  for(const s of SOURCES){if(list)break;list=await tryFeed(s[0],s[1](la,lo,nm));if(list)src=s[0]}
+  const res=await Promise.all(SOURCES.map(async s=>{const j=await getJson(s[0],s[1](la,lo,nm));return j?(s[2]?s[2](j):(j.ac||j.aircraft||[])):null}));
+  const seen={},all=[];let n=0;
+  res.forEach(l=>{if(!l)return;n++;l.forEach(a=>{if(!a.hex||(a.seen_pos!=null&&a.seen_pos>60))return;const e=seen[a.hex];if(!e){seen[a.hex]=a;all.push(a)}else['flight','r','desc','t','alt_baro','gs','track','baro_rate'].forEach(k=>{if(e[k]==null||e[k]==='')e[k]=a[k]})})});
   const dg=$('diag');if(dg)dg.textContent=DIAG.map(d=>d[0]+': '+d[1]).join('\n');
-  if(list)handleAircraft(list,src);else setStatus('err','No flight feed reachable. See Settings, Test flight sources.');
+  if(n)handleAircraft(all,n+(n>1?' feeds':' feed'));else setStatus('err','No flight feed reachable. See Settings, Test flight sources.');
   pulling=false;
 }
 function handleAircraft(list,src){
@@ -940,22 +948,23 @@ function renderList(){
     r.append(c,a,k);r.onclick=()=>showFlight(f.hex);box.appendChild(r);
   });
 }
+const apCache={};
+async function plain(url){
+  const t=[u=>u];if(S.relay)t.push(u=>S.relay+(S.relay.includes('?')?'&':'?')+'u='+encodeURIComponent(u));
+  for(const w of t){try{const r=await fetch(w(url));if(r.ok)return await r.json()}catch(e){}}
+  return null;
+}
+async function airportName(c){
+  if(apCache[c]!==undefined)return apCache[c];
+  const j=await plain('https://hexdb.io/api/v1/airport/icao/'+c);
+  return apCache[c]=j&&(j.iata||j.airport)?((j.region_name||j.airport||'')+(j.iata?' ('+j.iata+')':'')).trim():c;
+}
 async function fetchRoutes(list){
-  if(!list.length)return;
-  list.forEach(f=>routes.set(f.call,''));
-  try{
-    const r=await fetch('https://api.adsb.lol/api/0/routeset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({planes:list.map(f=>({callsign:f.call,lat:f.lat,lng:f.lon}))})});
-    if(!r.ok)return;
-    const j=await r.json();
-    (Array.isArray(j)?j:[]).forEach(x=>{
-      if(!x||!x.callsign)return;
-      let txt='';const ap=x._airports;
-      if(Array.isArray(ap)&&ap.length>=2)txt=ap.map(p=>(p.location||p.name||p.iata||'')+(p.iata?' ('+p.iata+')':'')).join(' to ');
-      else if(x._airport_codes_iata)txt=String(x._airport_codes_iata).replace(/-/g,' to ');
-      routes.set(x.callsign,txt);
-    });
-    renderList();
-  }catch(e){}
+  for(const f of list){
+    if(!f.call)continue;routes.set(f.call,routes.get(f.call)||'');
+    const j=await plain('https://hexdb.io/api/v1/route/icao/'+encodeURIComponent(f.call));
+    if(j&&j.route&&j.route.includes('-')){routes.set(f.call,(await Promise.all(j.route.split('-').map(airportName))).join(' to '));renderList()}
+  }
 }
 function describe(f,full){
   const air=airline(f.call),name=(air?air+' ':'')+(f.call||f.hex),route=routes.get(f.call)||'';
@@ -973,6 +982,7 @@ function showBanner(d,hold){
   d.lines.forEach((l,i)=>{const p=document.createElement('p');if(i>0&&d.lines.length>2)p.className='d';p.textContent=l;b.appendChild(p)});
   b.classList.add('show');clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('show'),hold||14000);
 }
+document.addEventListener('pointerdown',e=>{const b=$('banner');if(b.classList.contains('show')&&!(e.target.closest&&e.target.closest('#banner,#radar,.fp')))b.classList.remove('show')});
 function showFlight(hex){const f=flights.find(z=>z.hex===hex);if(f)showBanner(describe(f,true),12000)}
 function speak(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 async function maybeAnnounce(){
@@ -996,7 +1006,7 @@ function renderToggles(){
 }
 $('bAlert').onclick=()=>{S.announce=S.announce==='off'?'banner':S.announce==='banner'?'voice':'off';saveS();renderToggles();if(S.announce==='voice')speak('Voice alerts on')};
 $('bDetail').onclick=()=>{S.detail=S.detail==='full'?'short':'full';saveS();renderToggles()};
-function schedulePull(){clearInterval(pullTimer);pullTimer=setInterval(pullFlights,Math.max(S.refresh,S.fr24?60:0)*1000)}
+function schedulePull(){clearInterval(pullTimer);pullTimer=setInterval(pullFlights,Math.max(S.refresh,30)*1000)}
 
 /* ---------- Spotify ---------- */
 const SPK='hub.spotify',SPSC='user-read-currently-playing user-read-playback-state user-modify-playback-state user-read-recently-played user-top-read playlist-read-private';
@@ -1064,10 +1074,10 @@ function renderSp(){
     b.onclick=()=>S.spId?spLogin():openSettings();box.firstChild.appendChild(b);return;
   }
   box.className='';
-  box.innerHTML='<div class="np"><div class="art" id="spArt"></div><div class="ni"><div><div class="tt" id="spTt"></div><div class="ar" id="spAr"></div></div><div><div class="bar" id="spBar"><b id="spFill"></b></div><div class="tm"><span id="spPos">0:00</span><span id="spLen">0:00</span></div>'
+  box.innerHTML='<div class="np"><div class="nh"><div class="art" id="spArt"></div><div class="nt"><div class="tt" id="spTt"></div><div class="ar" id="spAr"></div></div></div><div class="nc"><div class="bar" id="spBar"><b id="spFill"></b></div><div class="tm"><span id="spPos">0:00</span><span id="spLen">0:00</span></div>'
    +'<div class="ctr"><button type="button" id="spShuf" aria-label="Shuffle">'+ico('shuf')+'</button><button type="button" id="spPrev" aria-label="Previous">'+ico('prev')+'</button><button type="button" id="spPlay" class="pri big" aria-label="Play or pause"></button><button type="button" id="spNext" aria-label="Next">'+ico('next')+'</button><button type="button" id="spRep" aria-label="Repeat">'+ico('rep')+'</button></div>'
-   +'<div class="util"><input type="range" id="spVol" min="0" max="100" aria-label="Volume"></div></div></div></div>'
-   +'<div class="tabs" id="spTabs"></div><input type="search" id="spQ" placeholder="Search songs, albums, playlists" hidden><div id="spMsg"></div><div class="bl" id="spList"></div>';
+   +'<div class="util"><input type="range" id="spVol" min="0" max="100" aria-label="Volume"></div></div></div><div class="browse">'
+   +'<div class="tabs" id="spTabs"></div><input type="search" id="spQ" placeholder="Search songs, albums, playlists" hidden><div id="spMsg"></div><div class="bl" id="spList"></div></div>';
   const tabs=[['playlists','Playlists'],['recent','Recent'],['top','Top songs'],['search','Search'],['devices','Devices']];
   tabs.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t[1];b.dataset.t=t[0];b.onclick=()=>spLoad(t[0]);$('spTabs').appendChild(b)});
   $('spPlay').onclick=async()=>{const r=await spApi('PUT','me/player/'+(sp&&sp.playing?'pause':'play'));if(r.s===404)spLoad('devices');spAfter()};
