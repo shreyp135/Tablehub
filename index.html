@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1030">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Bedside hub</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200;300&family=Manrope:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the whole screen is a live sky (real sun position + weather). Left: time, 24-hour ribbon, alarms, timers, events. Right: radar disc of nearby flights, with flights and Spotify in the bottom strip. */
+:root{
+  --ink:#f4f6fb; --dim:rgba(244,246,251,.66); --faint:rgba(244,246,251,.4);
+  --glass:rgba(9,14,30,.34); --glass2:rgba(255,255,255,.08); --edge:rgba(255,255,255,.14);
+  --amber:#ffc46b; --ice:#9bd4ff; --mint:#8ff0c0; --lav:#b9a8ff; --red:#ff7a6b;
+  --display:'Unbounded','Arial Black',system-ui,sans-serif;
+  --body:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'DM Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#0a1030;color:var(--ink);font:15px/1.4 var(--body);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--glass2);border:1px solid var(--edge);border-radius:12px;padding:8px 14px;cursor:pointer;min-height:40px}
+button:active{background:rgba(255,255,255,.18)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+input,select{background:rgba(0,0,0,.3);border:1px solid var(--edge);border-radius:10px;padding:8px 10px;min-height:40px;user-select:text}
+select option{color:#111}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* sky layers */
+#skyBg{position:fixed;inset:0;background:linear-gradient(180deg,#0b1436,#22306b);transition:opacity 1s}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#orb{position:fixed;width:150px;height:150px;transform:translate(-50%,-50%);pointer-events:none;transition:left 60s linear,top 60s linear,opacity 3s}
+#orb .sun{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fffbe8 0 16%,#ffe3a0 26%,rgba(255,190,90,.55) 44%,rgba(255,150,60,0) 70%)}
+#orb .moon{position:absolute;inset:34px;filter:drop-shadow(0 0 18px rgba(205,220,255,.7))}
+#veil{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) 62%),radial-gradient(120% 90% at 50% 40%,rgba(0,0,0,0) 55%,rgba(0,0,0,.35))}
+#haze{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(160,148,128,0),rgba(170,155,130,.9));opacity:0;transition:opacity 4s}
+
+#app{position:relative;height:100%;display:grid;grid-template-columns:minmax(360px,43%) minmax(0,1fr);gap:18px;padding:16px max(18px,env(safe-area-inset-right)) 16px max(18px,env(safe-area-inset-left))}
+.left{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:12px;min-width:0;min-height:0}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid var(--edge);border-radius:22px;padding:12px 14px;min-width:0;min-height:0;display:flex;flex-direction:column}
+.lab{margin:0 0 8px;font:500 10.5px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--faint);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lab button{padding:3px 11px;min-height:28px;font:500 12px var(--body);letter-spacing:0;text-transform:none;color:var(--ink)}
+
+/* hero */
+.hero{position:relative;padding:4px 6px 0;text-shadow:0 2px 26px rgba(0,0,0,.35)}
+#time{display:flex;align-items:baseline;gap:12px;font:200 clamp(54px,min(8.4vw,17vh),140px)/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#sec{font:300 clamp(16px,2vw,26px)/1 var(--display);color:var(--amber);letter-spacing:0}
+#ap{font:500 clamp(13px,1.5vw,20px)/1 var(--mono);color:var(--dim)}
+#date{font:500 clamp(16px,1.9vw,24px)/1.2 var(--body);margin-top:10px}
+#sunline,#wx,#nextAlarm{font:400 13px/1.3 var(--mono);color:var(--dim);margin-top:5px}
+#wx b{color:var(--ink);font-weight:500}
+#gear{position:absolute;right:4px;top:6px;padding:5px 13px;min-height:34px;font-size:13px}
+
+/* ribbon */
+#ribbon{position:relative;height:78px}
+.rbg{position:absolute;inset:0;border-radius:14px;opacity:.85}
+.rbg::after{content:"";position:absolute;inset:0;border-radius:14px;background:rgba(0,0,0,.28)}
+#ribbon>*:not(.rbg){position:absolute}
+.rtick{top:0;bottom:0;width:1px;background:rgba(255,255,255,.14)}
+.rtl{bottom:3px;font:400 9.5px var(--mono);color:var(--dim);transform:translateX(-50%)}
+.rnow{left:0;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:#fff;box-shadow:0 0 12px #fff}
+.rev{top:27px;height:17px;min-width:9px;border-radius:6px;background:rgba(185,168,255,.85);color:#16102e;font:500 10px/17px var(--body);padding:0 5px;overflow:hidden;white-space:nowrap}
+.rev.loc{background:rgba(143,240,192,.85);color:#07281a}
+.ral{top:47px;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:var(--amber);border-radius:3px;box-shadow:0 0 10px rgba(255,196,107,.8)}
+.rtm{top:47px;width:12px;height:12px;transform:translateX(-50%);background:var(--ice);border-radius:50%;box-shadow:0 0 10px rgba(155,212,255,.8)}
+.rsun{top:6px;font:500 10px var(--mono);color:#fff;transform:translateX(-50%);white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+
+/* alarms / timers / events */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+.pair .glass{height:188px}
+.scroll{overflow-y:auto;min-height:0;flex:1;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.1)}
+.row:first-child{border-top:0}
+.row .t{font:300 21px/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.03em;min-width:92px}
+.row .m{flex:1;min-width:0}
+.row .m b{display:block;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .m span{font-size:11.5px;color:var(--dim)}
+.sw{width:44px;height:25px;border-radius:13px;padding:0;min-height:0;position:relative;background:rgba(255,255,255,.14);flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#c3cad6;transition:transform .15s}
+.sw[aria-pressed="true"]{background:rgba(255,196,107,.4)}
+.sw[aria-pressed="true"]::after{transform:translateX(19px);background:var(--amber)}
+.x{padding:0 9px;min-height:30px;border-radius:8px;color:var(--dim);flex:none;background:transparent;border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chips button{padding:2px 10px;min-height:30px;font:500 12.5px var(--mono)}
+.tcount{font:300 20px/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--ice);min-width:96px}
+.empty{color:var(--dim);font-size:13px;padding:6px 0}
+.ev{display:flex;gap:12px;padding:7px 0;border-top:1px solid rgba(255,255,255,.1);align-items:baseline}
+.ev:first-child{border-top:0}
+.ev .w{font:400 11.5px var(--mono);color:var(--amber);min-width:112px;flex:none}
+.ev .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.ev .src{width:7px;height:7px;border-radius:50%;background:var(--lav);flex:none;align-self:center}
+.ev .src.loc{background:var(--mint)}
+#calNote{font:400 10.5px var(--mono);letter-spacing:0;text-transform:none;color:var(--faint)}
+
+/* right side */
+.right{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;min-width:0;min-height:0}
+#radarWrap{position:relative;min-height:0;min-width:0;display:grid;place-items:center}
+#radar{display:block;touch-action:manipulation}
+#rstat{position:absolute;left:4px;top:4px;font:400 11.5px var(--mono);color:var(--dim);display:flex;gap:8px;align-items:center;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#rstat i{width:8px;height:8px;border-radius:50%;background:var(--faint);display:inline-block}
+#rstat.ok i{background:var(--mint);box-shadow:0 0 8px var(--mint)}
+#rstat.err i{background:var(--red)}
+#ctl{position:absolute;right:0;top:0;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#ctl button{font:500 11.5px var(--mono);letter-spacing:.05em;min-height:34px;padding:4px 12px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#ctl button.on{border-color:var(--amber);color:var(--amber)}
+#banner{position:absolute;left:50%;top:6px;transform:translate(-50%,-10px);width:min(520px,86%);background:rgba(12,16,34,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--amber);border-radius:20px;padding:14px 18px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 12px 44px rgba(0,0,0,.5);z-index:5}
+#banner.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#banner .h{font:300 22px/1.15 var(--display);color:var(--amber);letter-spacing:-.02em}
+#banner p{margin:6px 0 0;font-size:14px}
+#banner p.d{color:var(--dim);font-size:13px}
+.strip{display:flex;gap:12px;align-items:stretch;min-width:0}
+#flist{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fp{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--edge);border-radius:16px;padding:9px 12px;cursor:pointer;min-width:0}
+.fp .c{font:500 15px var(--mono);color:var(--ice)}
+.fp.near .c{color:var(--amber)}
+.fp .a{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fp .k{font:400 11.5px var(--mono);margin-top:3px}
+.fnone{grid-column:1/-1;display:flex;align-items:center;color:var(--dim);font-size:13px;padding:0 8px}
+#sp{width:min(310px,46%);flex:none;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--edge);border-radius:20px;padding:10px;display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center}
+#sp .art{width:62px;height:62px;border-radius:12px;background:rgba(255,255,255,.1) center/cover no-repeat}
+#sp .tt{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sp .ar{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sp .bar{height:3px;background:rgba(255,255,255,.18);border-radius:2px;margin:7px 0 5px;overflow:hidden}
+#sp .bar b{display:block;height:100%;width:0;background:var(--mint)}
+#sp .ctr{display:flex;gap:6px}
+#sp .ctr button{padding:0 10px;min-height:28px;font-size:12px}
+#sp .join{grid-column:1/-1;text-align:center;color:var(--dim);font-size:13px}
+#sp .join button{margin-top:6px}
+
+/* overlays */
+#dim{position:fixed;inset:0;background:#000;pointer-events:none;z-index:900;opacity:0;transition:opacity 1s}
+#ring,#start{position:fixed;inset:0;z-index:1000;display:none;place-items:center;text-align:center;background:rgba(4,6,14,.55);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);padding:24px}
+#ring.show,#start.show{display:grid}
+#ring h1{font:200 clamp(56px,12vw,150px)/1 var(--display);color:var(--amber);margin:0;letter-spacing:-.04em}
+#ring p{font-size:22px;margin:12px 0 28px}
+#ring .b{display:flex;gap:16px;justify-content:center}
+#ring button{font-size:22px;padding:16px 36px;border-radius:18px}
+#ring .stop{background:rgba(255,122,107,.3);border-color:var(--red)}
+#start h1{font:200 clamp(40px,7vw,90px)/1 var(--display);margin:0 0 14px;letter-spacing:-.04em}
+#start p{color:var(--dim);max-width:440px;margin:0 auto 26px}
+#start button{font-size:19px;padding:14px 40px;border-radius:16px;border-color:var(--amber);color:var(--amber);background:rgba(255,196,107,.14)}
+
+dialog{background:rgba(14,18,36,.92);color:var(--ink);border:1px solid var(--edge);border-radius:22px;padding:0;width:min(580px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(6px)}
+dialog form{padding:20px;display:grid;gap:12px;max-height:92vh;overflow:auto}
+dialog h3{margin:0;font:300 22px var(--display);letter-spacing:-.03em}
+dialog h4{margin:8px 0 0;font:500 10.5px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+label.in{display:flex;align-items:center;gap:8px}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{min-width:46px;padding:6px 0;text-align:center}
+.days button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber);background:rgba(255,196,107,.16)}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.acts .pri{border-color:var(--amber);color:var(--amber);background:rgba(255,196,107,.14)}
+.note{font-size:12px;color:var(--dim);margin:0}
+code{font:12px var(--mono);color:var(--ice);user-select:all;word-break:break-all}
+details{font-size:13px;color:var(--dim)}
+summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+pre{margin:6px 0 0;padding:10px;background:rgba(0,0,0,.35);border-radius:10px;font:11.5px/1.45 var(--mono);color:var(--ice);overflow:auto;user-select:text;white-space:pre}
+
+@media (max-aspect-ratio:1/1){
+  body{overflow:auto}
+  #app{height:auto;min-height:100%;grid-template-columns:1fr;grid-template-rows:auto auto}
+  .right{grid-template-rows:auto auto}
+  #radarWrap{height:min(92vw,70vh)}
+  .left{grid-template-rows:auto auto auto 240px}
+}
+@media (max-width:760px){.pair{grid-template-columns:1fr}.pair .glass{height:170px}.strip{flex-wrap:wrap}#sp{width:100%}}
+@media (prefers-reduced-motion:reduce){#orb{transition:none}}
+</style>
+</head>
+<body>
+<div id="skyBg"></div>
+<canvas id="fx"></canvas>
+<div id="haze"></div>
+<div id="orb"><div class="sun" id="sunEl"></div><svg class="moon" id="moonEl" viewBox="0 0 80 80" hidden aria-hidden="true"><circle cx="40" cy="40" r="36" fill="#1b2240" opacity=".55"/><path id="moonLit" d="" fill="#eef2ff"/></svg></div>
+<div id="veil"></div>
+
+<main id="app">
+  <section class="left">
+    <header class="hero">
+      <button id="gear" type="button">Settings</button>
+      <div id="time"><span id="hm">--:--</span><span id="sec">--</span><span id="ap"></span></div>
+      <div id="date">Loading</div>
+      <div id="sunline"></div>
+      <div id="wx"></div>
+      <div id="nextAlarm">No alarms set</div>
+    </header>
+    <div class="glass">
+      <h2 class="lab" style="margin:0 0 8px"><span>Next 24 hours</span><span id="ribLeg">colour follows the real sun</span></h2>
+      <div id="ribbon"></div>
+    </div>
+    <div class="pair">
+      <div class="glass">
+        <h2 class="lab"><span>Alarms</span><button id="addAlarm" type="button">+ Add</button></h2>
+        <div class="scroll" id="alarmList"></div>
+      </div>
+      <div class="glass">
+        <h2 class="lab"><span>Timers</span></h2>
+        <div class="chips" id="tChips"></div>
+        <div class="scroll" id="timerList"></div>
+      </div>
+    </div>
+    <div class="glass">
+      <h2 class="lab"><span>Up next <span id="calNote"></span></span><button id="addEvent" type="button">+ Add</button></h2>
+      <div class="scroll" id="evList"></div>
+    </div>
+  </section>
+
+  <section class="right">
+    <div id="radarWrap">
+      <canvas id="radar"></canvas>
+      <div id="rstat"><i></i><span id="stTxt">Starting</span></div>
+      <div id="ctl">
+        <button id="bAlert" type="button">ALERTS: BANNER</button>
+        <button id="bDetail" type="button">DETAIL: FULL</button>
+      </div>
+      <div id="banner" role="status" aria-live="polite"></div>
+    </div>
+    <div class="strip">
+      <div id="flist"></div>
+      <div id="sp"></div>
+    </div>
+  </section>
+</main>
+
+<div id="dim"></div>
+
+<div id="ring" role="alertdialog" aria-live="assertive">
+  <div>
+    <h1 id="ringTime">--:--</h1>
+    <p id="ringLabel">Alarm</p>
+    <div class="b"><button id="snooze" type="button">Snooze 9 min</button><button id="stop" class="stop" type="button">Stop</button></div>
+  </div>
+</div>
+
+<div id="start" class="show">
+  <div>
+    <h1>Bedside hub</h1>
+    <p>Tap once to start. This lets alarms make sound, keeps the screen awake and goes full screen.</p>
+    <button id="startBtn" type="button">Start</button>
+  </div>
+</div>
+
+<dialog id="alarmDlg">
+  <form method="dialog" id="alarmForm">
+    <h3>New alarm</h3>
+    <div class="g2">
+      <label>Time<input type="time" id="aTime" value="07:00" required></label>
+      <label>Label<input type="text" id="aLabel" placeholder="Wake up" maxlength="40"></label>
+    </div>
+    <div>
+      <div class="note" style="margin-bottom:6px">Repeat (leave empty for once)</div>
+      <div class="days" id="aDays"></div>
+    </div>
+    <div class="acts"><button type="button" id="aCancel">Cancel</button><button type="submit" class="pri">Save alarm</button></div>
+  </form>
+</dialog>
+
+<dialog id="eventDlg">
+  <form method="dialog" id="eventForm">
+    <h3>New event</h3>
+    <label>Title<input type="text" id="eTitle" maxlength="80" required></label>
+    <div class="g2">
+      <label>Date<input type="date" id="eDate" required></label>
+      <label>Time<input type="time" id="eTime"></label>
+    </div>
+    <div class="acts"><button type="button" id="eCancel">Cancel</button><button type="submit" class="pri">Save event</button></div>
+  </form>
+</dialog>
+
+<dialog id="setDlg">
+  <form method="dialog" id="setForm">
+    <h3>Settings</h3>
+    <h4>Flights and weather</h4>
+    <div class="g2">
+      <label>Latitude<input type="number" id="sLat" step="0.0001"></label>
+      <label>Longitude<input type="number" id="sLon" step="0.0001"></label>
+    </div>
+    <div class="acts" style="justify-content:flex-start"><button type="button" id="sGeo">Use my location</button><span class="note" id="geoMsg"></span></div>
+    <div class="g2">
+      <label>Radar radius: <b id="vRad"></b><input type="range" id="sRad" min="10" max="150" step="5"></label>
+      <label>Alert radius: <b id="vAl"></b><input type="range" id="sAl" min="2" max="40" step="1"></label>
+    </div>
+    <div class="g2">
+      <label>Refresh flights<select id="sRef"><option value="10">every 10 seconds</option><option value="15">every 15 seconds</option><option value="30">every 30 seconds</option><option value="60">every 60 seconds</option></select></label>
+      <label>Units<select id="sUnits"><option value="metric">km, m, km/h</option><option value="av">nm, ft, kt</option></select></label>
+    </div>
+    <h4>Display</h4>
+    <div class="g2">
+      <label>Clock<select id="sH24"><option value="0">12 hour</option><option value="1">24 hour</option></select></label>
+      <label>Brightness: <b id="vBr"></b><input type="range" id="sBr" min="15" max="100" step="5"></label>
+    </div>
+    <label class="in"><input type="checkbox" id="sAuto"> Dim automatically from 11 pm to 6 am</label>
+    <label class="in"><input type="checkbox" id="sFx"> Moving sky (clouds, rain, stars, radar sweep)</label>
+    <div class="acts" style="justify-content:flex-start"><button type="button" id="sFull">Full screen</button></div>
+    <h4>Google Calendar</h4>
+    <label>Calendar link<input type="url" id="sCal" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label>
+    <details>
+      <summary>How to get this link (2 minutes)</summary>
+      <p class="note">Go to script.google.com, make a new project, replace the code with this, then Deploy &gt; New deployment &gt; Web app, run as Me, access Anyone. Paste the Web app URL above. Anyone with the link can read your event titles, so keep it private.</p>
+      <pre id="calCode"></pre>
+    </details>
+    <h4>Spotify</h4>
+    <label>Client ID<input type="text" id="sSp" placeholder="From developer.spotify.com" autocomplete="off"></label>
+    <p class="note">Redirect URI to register in your Spotify app: <code id="redir"></code></p>
+    <div class="acts" style="justify-content:flex-start"><button type="button" id="spLogin">Connect Spotify</button><button type="button" id="spOut">Disconnect</button></div>
+    <div class="acts"><button type="button" id="sClose">Close</button><button type="submit" class="pri">Save</button></div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+const pad=n=>String(n).padStart(2,'0');
+const uid=()=>Math.random().toString(36).slice(2,9);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const RAD=Math.PI/180;
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function guard(fn){return function(){try{return fn.apply(this,arguments)}catch(e){if(window.console)console.error(e)}}}
+
+/* ---------- settings ---------- */
+const DEF={lat:28.4089,lon:77.3178,radiusKm:40,alertKm:12,refresh:15,units:'metric',h24:false,announce:'banner',detail:'full',bright:100,autoDim:true,fx:!reduce,spId:'',calUrl:''};
+let S=Object.assign({},DEF,load('hub.settings',{}));
+const saveS=()=>save('hub.settings',S);
+const CAL_CODE="function doGet(){\n  var now=new Date(), end=new Date(now.getTime()+14*864e5), out=[];\n  CalendarApp.getAllCalendars().forEach(function(c){\n    if(!c.isSelected())return;\n    c.getEvents(now,end).forEach(function(e){\n      out.push({title:e.getTitle(),start:e.getStartTime().toISOString(),\n        end:e.getEndTime().toISOString(),allDay:e.isAllDayEvent()});\n    });\n  });\n  out.sort(function(a,b){return a.start<b.start?-1:1});\n  return ContentService.createTextOutput(JSON.stringify(out))\n    .setMimeType(ContentService.MimeType.JSON);\n}";
+
+/* ---------- sun, moon, sky ---------- */
+function sunPos(d,lat,lon){
+  const jd=d.getTime()/864e5+2440587.5,n=jd-2451545.0;
+  const L=((280.46+0.9856474*n)%360+360)%360,g=(((357.528+0.9856003*n)%360)+360)%360*RAD;
+  const lam=(L+1.915*Math.sin(g)+0.02*Math.sin(2*g))*RAD,eps=(23.439-4e-7*n)*RAD;
+  const ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam)),dec=Math.asin(Math.sin(eps)*Math.sin(lam));
+  const gmst=((18.697374558+24.06570982441908*n)%24+24)%24,lst=(((gmst*15+lon)%360)+360)%360*RAD;
+  const H=lst-ra,la=lat*RAD;
+  const alt=Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(H));
+  return {alt:alt/RAD};
+}
+function moonAge(d){const jd=d.getTime()/864e5+2440587.5;return (((jd-2451549.5)/29.53058867)%1+1)%1}
+function moonPath(age){
+  const phi=age*2*Math.PI,r=36,cx=40,cy=40,rx=Math.abs(Math.cos(phi))*r,sweep=Math.cos(phi)>0?0:1;
+  const p='M'+cx+','+(cy-r)+' A'+r+','+r+' 0 0 1 '+cx+','+(cy+r)+' A'+rx.toFixed(2)+','+r+' 0 0 '+sweep+' '+cx+','+(cy-r)+' Z';
+  return {d:p,flip:age>0.5};
+}
+let SUN={rise:null,set:null,day:''};
+function calcSun(){
+  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  let rise=null,set=null,prev=sunPos(new Date(start),S.lat,S.lon).alt;
+  for(let m=1;m<=1440;m++){
+    const a=sunPos(new Date(start+m*60000),S.lat,S.lon).alt;
+    if(prev<-0.833&&a>=-0.833&&rise==null)rise=start+m*60000;
+    if(prev>=-0.833&&a<-0.833&&set==null)set=start+m*60000;
+    prev=a;
+  }
+  SUN={rise:rise,set:set,day:new Date(start).toDateString()};
+}
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const KEYS=[
+  [-90,'#04060d','#0a1028'],[-18,'#060a1a','#0e1838'],[-12,'#0b1436','#22306b'],[-6,'#1d2d68','#8a4f86'],
+  [-2,'#2e3f86','#d9704a'],[2,'#3a58a4','#ee9455'],[8,'#34649f','#e9b262'],[20,'#2a63b3','#5f9bd8'],[90,'#1c58aa','#418ad2']
+].map(k=>({a:k[0],top:hex(k[1]),bot:hex(k[2])}));
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+function skyAt(alt){
+  for(let i=1;i<KEYS.length;i++){
+    if(alt<=KEYS[i].a){const k0=KEYS[i-1],k1=KEYS[i],t=(alt-k0.a)/(k1.a-k0.a);return {top:mix(k0.top,k1.top,t),bot:mix(k0.bot,k1.bot,t)}}
+  }
+  const l=KEYS[KEYS.length-1];return {top:l.top,bot:l.bot};
+}
+const rgb=c=>'rgb('+c.map(Math.round).join(',')+')';
+let W={cc:25,precip:0,code:0,aqi:null,temp:null,feel:null,wind:null,loaded:false};
+const RAINY=c=>(c>=51&&c<=67)||(c>=80&&c<=82)||c>=95;
+function weatherAdjust(col,alt){
+  const day=clamp((alt+6)/20,0,1);
+  const gray=col[0]*.3+col[1]*.59+col[2]*.11;
+  let c=mix(col,[gray,gray*1.02,gray*1.08],clamp(W.cc/100*.55+(RAINY(W.code)?.2:0),0,.7));
+  if(RAINY(W.code))c=c.map(v=>v*.82);
+  const hz=clamp(((W.aqi||0)/450)+(W.code===45||W.code===48?.3:0),0,.6)*day;
+  if(hz>0)c=mix(c,[150,138,118].map(v=>v*(.55+.45*day)),hz);
+  return c;
+}
+let sky={alt:-30};
+function updateSky(){
+  const now=new Date();
+  if(SUN.day!==new Date(now.getFullYear(),now.getMonth(),now.getDate()).toDateString())calcSun();
+  const alt=sunPos(now,S.lat,S.lon).alt;sky.alt=alt;
+  const c=skyAt(alt),t=weatherAdjust(c.top,alt),b=weatherAdjust(c.bot,alt);
+  $('skyBg').style.background='linear-gradient(180deg,'+rgb(t)+' 0%,'+rgb(mix(t,b,.55))+' 55%,'+rgb(b)+' 100%)';
+  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',rgb(t));
+  const hz=clamp(((W.aqi||0)/450),0,.6)*clamp((alt+6)/20,0,1);
+  $('haze').style.opacity=String(hz*.55);
+  placeOrb(now,alt);
+  renderSunLine(now);
+}
+function placeOrb(now,alt){
+  const t=now.getTime();let day=alt>-0.833,f=.5;
+  if(SUN.rise&&SUN.set){
+    if(t>=SUN.rise&&t<=SUN.set){day=true;f=(t-SUN.rise)/(SUN.set-SUN.rise)}
+    else{day=false;const a=t<SUN.rise?SUN.set-864e5:SUN.set,b=t<SUN.rise?SUN.rise:SUN.rise+864e5;f=(t-a)/(b-a)}
+  }
+  f=clamp(f,0,1);
+  const o=$('orb');
+  o.style.left=(6+f*88)+'%';o.style.top=(60-44*Math.sin(Math.PI*f))+'%';
+  o.style.opacity=String(clamp(1-W.cc/130-(RAINY(W.code)?.2:0),.2,1));
+  $('sunEl').hidden=!day;$('moonEl').hidden=day;
+  if(!day){
+    const mp=moonPath(moonAge(now));$('moonLit').setAttribute('d',mp.d);
+    $('moonLit').setAttribute('transform',mp.flip?'translate(80,0) scale(-1,1)':'');
+  }
+}
+function renderSunLine(now){
+  if(!SUN.rise||!SUN.set){$('sunline').textContent='';return}
+  const t=now.getTime(),f=ms=>{const d=new Date(ms);return fmtTime(d.getHours(),d.getMinutes())};
+  const dur=ms=>{const m=Math.round(ms/60000),h=Math.floor(m/60);return (h?h+' h ':'')+(m%60)+' min'};
+  let txt;
+  if(t<SUN.rise)txt='Sunrise '+f(SUN.rise)+' · in '+dur(SUN.rise-t);
+  else if(t<SUN.set)txt='Sunset '+f(SUN.set)+' · in '+dur(SUN.set-t);
+  else txt='Sun set at '+f(SUN.set)+' · sunrise '+f(SUN.rise+864e5);
+  $('sunline').textContent=txt;
+}
+
+/* ---------- fx canvas: stars, clouds, rain ---------- */
+const FX={c:$('fx'),ctx:null,w:0,h:0,stars:[],clouds:[],drops:[],last:0};
+function fxResize(){
+  const dpr=1;FX.w=window.innerWidth;FX.h=window.innerHeight;
+  FX.c.width=FX.w*dpr;FX.c.height=FX.h*dpr;FX.ctx=FX.c.getContext('2d');
+  FX.stars=[];for(let i=0;i<170;i++)FX.stars.push({x:Math.random()*FX.w,y:Math.random()*FX.h*.8,r:Math.random()*1.3+.3,p:Math.random()*6.28});
+  FX.clouds=[];for(let i=0;i<9;i++)FX.clouds.push({x:Math.random()*FX.w,y:Math.random()*FX.h*.7,w:260+Math.random()*340,s:3+Math.random()*7,a:.5+Math.random()*.5});
+  FX.drops=[];for(let i=0;i<140;i++)FX.drops.push({x:Math.random()*FX.w,y:Math.random()*FX.h,l:10+Math.random()*16,v:700+Math.random()*500});
+}
+function drawFx(ts,dt){
+  const ctx=FX.ctx;if(!ctx)return;
+  ctx.clearRect(0,0,FX.w,FX.h);
+  const alt=sky.alt,day=clamp((alt+6)/20,0,1);
+  const starA=clamp((-4-alt)/10,0,1)*(1-W.cc/115);
+  if(starA>0.02){
+    ctx.fillStyle='#fff';
+    FX.stars.forEach(s=>{ctx.globalAlpha=starA*(.45+.55*Math.sin(ts/1300+s.p));ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill()});
+  }
+  const n=Math.round(clamp(W.cc/100,0,1)*FX.clouds.length);
+  for(let i=0;i<n;i++){
+    const c=FX.clouds[i];c.x+=c.s*dt;if(c.x-c.w>FX.w)c.x=-c.w;
+    const base=mix([120,132,178],[255,255,255],day).map(Math.round);
+    const al=clamp(.1+W.cc/100*.24,0,.4)*c.a;
+    for(let k=0;k<3;k++){
+      const cx=c.x+k*c.w*.32,cy=c.y+(k===1?-c.w*.05:0),r=c.w*(k===1?.34:.26);
+      const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+      g.addColorStop(0,'rgba('+base.join(',')+','+al+')');g.addColorStop(1,'rgba('+base.join(',')+',0)');
+      ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,r*2,r*2);
+    }
+  }
+  if(RAINY(W.code)||W.precip>0.2){
+    ctx.globalAlpha=.32;ctx.strokeStyle='#cfe3ff';ctx.lineWidth=1.2;ctx.beginPath();
+    FX.drops.forEach(d=>{d.y+=d.v*dt;d.x-=d.v*dt*.18;if(d.y>FX.h){d.y=-20;d.x=Math.random()*(FX.w+200)}ctx.moveTo(d.x,d.y);ctx.lineTo(d.x+d.l*.18,d.y-d.l)});
+    ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+}
+
+/* ---------- clock ---------- */
+function fmtTime(h,m){
+  if(S.h24)return pad(h)+':'+pad(m);
+  return ((h%12)||12)+':'+pad(m)+' '+(h>=12?'PM':'AM');
+}
+let lastMin=-1;
+function tick(){
+  const d=new Date();let h=d.getHours();
+  const ap=h>=12?'PM':'AM';
+  if(!S.h24)h=(h%12)||12;else h=pad(h);
+  $('hm').textContent=h+':'+pad(d.getMinutes());
+  $('sec').textContent=pad(d.getSeconds());
+  $('ap').textContent=S.h24?'':ap;
+  $('date').textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  guard(checkAlarms)(d);guard(checkTimers)();guard(updateDim)(d);guard(tickSpotify)();
+  if(d.getMinutes()!==lastMin){lastMin=d.getMinutes();guard(updateSky)();guard(renderRibbon)();guard(renderNext)()}
+}
+function updateDim(d){
+  let lvl=S.bright/100;const hr=d.getHours();
+  if(S.autoDim&&(hr>=23||hr<6))lvl=Math.min(lvl,.35);
+  $('dim').style.opacity=String(1-Math.max(.15,lvl));
+}
+
+/* ---------- wake lock, audio, fullscreen ---------- */
+let wl=null,actx=null;
+async function keepAwake(){try{if(navigator.wakeLock&&document.visibilityState==='visible')wl=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});
+function goFull(){try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+$('startBtn').onclick=()=>{
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+  try{if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}
+  keepAwake();goFull();$('start').classList.remove('show');
+};
+$('sFull').onclick=goFull;
+
+/* ---------- alarms ---------- */
+let alarms=load('hub.alarms',[]);
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function daysText(a){
+  if(!a.days.length)return 'Once';
+  if(a.days.length===7)return 'Every day';
+  if(a.days.join()==='1,2,3,4,5')return 'Weekdays';
+  if(a.days.join()==='0,6')return 'Weekends';
+  return a.days.map(i=>DN[i]).join(' ');
+}
+function nextOcc(a,from){
+  const p=a.time.split(':').map(Number);
+  for(let i=0;i<8;i++){
+    const d=new Date(from.getFullYear(),from.getMonth(),from.getDate()+i,p[0],p[1],0);
+    if(d<=from)continue;
+    if(a.days.length&&!a.days.includes(d.getDay()))continue;
+    return d;
+  }
+  return null;
+}
+function renderAlarms(){
+  const box=$('alarmList');box.textContent='';
+  if(!alarms.length){const e=document.createElement('div');e.className='empty';e.textContent='No alarms yet. Tap + Add.';box.appendChild(e)}
+  alarms.slice().sort((a,b)=>a.time.localeCompare(b.time)).forEach(a=>{
+    const p=a.time.split(':').map(Number);
+    const r=document.createElement('div');r.className='row';
+    const t=document.createElement('div');t.className='t';t.textContent=fmtTime(p[0],p[1]);
+    const mm=document.createElement('div');mm.className='m';
+    const b=document.createElement('b');b.textContent=a.label||'Alarm';
+    const s=document.createElement('span');s.textContent=daysText(a);
+    mm.append(b,s);
+    const sw=document.createElement('button');sw.className='sw';sw.type='button';sw.setAttribute('aria-pressed',String(a.on));sw.setAttribute('aria-label','Toggle alarm');
+    sw.onclick=()=>{a.on=!a.on;save('hub.alarms',alarms);renderAlarms()};
+    const x=document.createElement('button');x.className='x';x.type='button';x.textContent='×';x.setAttribute('aria-label','Delete alarm');
+    x.onclick=()=>{alarms=alarms.filter(z=>z.id!==a.id);save('hub.alarms',alarms);renderAlarms()};
+    r.append(t,mm,sw,x);box.appendChild(r);
+  });
+  renderNext();renderRibbon();
+}
+function renderNext(){
+  const now=new Date();let best=null;
+  alarms.filter(a=>a.on).forEach(a=>{const d=nextOcc(a,now);if(d&&(!best||d<best))best=d});
+  if(!best){$('nextAlarm').textContent='No alarms set';return}
+  const mins=Math.round((best-now)/60000),hh=Math.floor(mins/60),mm=mins%60;
+  const inTxt=hh>=24?Math.floor(hh/24)+' d '+(hh%24)+' h':(hh?hh+' h ':'')+mm+' min';
+  $('nextAlarm').textContent='Next alarm '+fmtTime(best.getHours(),best.getMinutes())+' · '+DN[best.getDay()]+' · in '+inTxt;
+}
+function checkAlarms(d){
+  const key=d.toDateString()+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+  alarms.forEach(a=>{
+    if(!a.on||a.time!==pad(d.getHours())+':'+pad(d.getMinutes())||a.fired===key)return;
+    if(a.days.length&&!a.days.includes(d.getDay()))return;
+    a.fired=key;if(!a.days.length)a.on=false;
+    save('hub.alarms',alarms);renderAlarms();
+    startRing(fmtTime(d.getHours(),d.getMinutes()),a.label||'Alarm');
+  });
+}
+(function buildDays(){
+  const box=$('aDays');
+  [1,2,3,4,5,6,0].forEach(i=>{
+    const b=document.createElement('button');b.type='button';b.textContent=DN[i];b.dataset.d=i;b.setAttribute('aria-pressed','false');
+    b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
+    box.appendChild(b);
+  });
+})();
+$('addAlarm').onclick=()=>{
+  $('aLabel').value='';
+  $('aDays').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
+  $('alarmDlg').showModal();
+};
+$('aCancel').onclick=()=>$('alarmDlg').close();
+$('alarmForm').onsubmit=()=>{
+  const days=[...$('aDays').querySelectorAll('button[aria-pressed="true"]')].map(b=>Number(b.dataset.d)).sort();
+  alarms.push({id:uid(),time:$('aTime').value||'07:00',label:$('aLabel').value.trim(),days:days,on:true,fired:''});
+  save('hub.alarms',alarms);renderAlarms();
+};
+
+/* ---------- timers ---------- */
+let timers=load('hub.timers',[]);
+(function buildChips(){
+  const box=$('tChips');
+  [1,5,10,15,30].forEach(m=>{
+    const b=document.createElement('button');b.type='button';b.textContent=m+'m';
+    b.onclick=()=>addTimer(m*60,m+' min timer');box.appendChild(b);
+  });
+  const inp=document.createElement('input');inp.type='number';inp.min='1';inp.max='600';inp.placeholder='min';inp.id='tCustom';inp.style.width='58px';inp.style.minHeight='30px';inp.style.padding='2px 8px';
+  const go=document.createElement('button');go.type='button';go.textContent='Start';
+  go.onclick=()=>{const v=Number(inp.value);if(v>0){addTimer(Math.round(v*60),v+' min timer');inp.value=''}};
+  box.append(inp,go);
+})();
+function addTimer(sec,label){timers.push({id:uid(),label:label,end:Date.now()+sec*1000});save('hub.timers',timers);renderTimers()}
+function fmtLeft(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+pad(m):m)+':'+pad(x)}
+function renderTimers(){
+  const box=$('timerList');box.textContent='';
+  if(!timers.length){const e=document.createElement('div');e.className='empty';e.textContent='No timers running.';box.appendChild(e)}
+  timers.forEach(t=>{
+    const r=document.createElement('div');r.className='row';
+    const c=document.createElement('div');c.className='tcount';c.dataset.id=t.id;c.textContent=fmtLeft(Math.max(0,Math.round((t.end-Date.now())/1000)));
+    const m=document.createElement('div');m.className='m';const b=document.createElement('b');b.textContent=t.label;m.appendChild(b);
+    const x=document.createElement('button');x.className='x';x.type='button';x.textContent='×';x.setAttribute('aria-label','Cancel timer');
+    x.onclick=()=>{timers=timers.filter(z=>z.id!==t.id);save('hub.timers',timers);renderTimers()};
+    r.append(c,m,x);box.appendChild(r);
+  });
+  renderRibbon();
+}
+function checkTimers(){
+  const now=Date.now();let fired=null;
+  timers.forEach(t=>{
+    const el=document.querySelector('.tcount[data-id="'+t.id+'"]');
+    if(el)el.textContent=fmtLeft(Math.max(0,Math.round((t.end-now)/1000)));
+    if(t.end<=now&&!fired)fired=t;
+  });
+  if(fired){timers=timers.filter(z=>z.id!==fired.id);save('hub.timers',timers);renderTimers();startRing('00:00',fired.label+' finished')}
+}
+
+/* ---------- ringing ---------- */
+let ringTimer=null,ringLbl='';
+function beep(){
+  if(actx){
+    try{
+      const t=actx.currentTime;
+      [0,.32,.64].forEach(o=>{
+        const os=actx.createOscillator(),g=actx.createGain();
+        os.type='sine';os.frequency.value=880;
+        g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(.45,t+o+.03);g.gain.linearRampToValueAtTime(0,t+o+.24);
+        os.connect(g);g.connect(actx.destination);os.start(t+o);os.stop(t+o+.26);
+      });
+    }catch(e){}
+  }
+  try{if(navigator.vibrate)navigator.vibrate([250,120,250])}catch(e){}
+}
+function startRing(time,label){
+  ringLbl=label;$('ringTime').textContent=time;$('ringLabel').textContent=label;$('ring').classList.add('show');
+  $('dim').style.opacity='0';
+  clearInterval(ringTimer);beep();ringTimer=setInterval(beep,1600);
+}
+function stopRing(){clearInterval(ringTimer);ringTimer=null;$('ring').classList.remove('show')}
+$('stop').onclick=stopRing;
+$('snooze').onclick=()=>{stopRing();addTimer(9*60,'Snooze · '+ringLbl.replace(/ finished$/,''))};
+
+/* ---------- events (local + calendar link) ---------- */
+let localEv=load('hub.events',[]),calEv=[];
+const evStart=e=>new Date(e.start);
+function whenText(e){
+  const d=evStart(e),now=new Date();
+  const diff=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+  const day=diff===0?'Today':diff===1?'Tomorrow':d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+  return e.allDay?day+' · all day':day+' · '+fmtTime(d.getHours(),d.getMinutes());
+}
+function allEvents(){
+  const now=Date.now(),horizon=now+14*864e5;
+  return [...calEv.map(e=>Object.assign({src:'g'},e)),...localEv.map(e=>Object.assign({src:'l'},e))]
+    .filter(e=>{const t=evStart(e).getTime();return isFinite(t)&&(e.allDay?t+864e5:(e.end?new Date(e.end).getTime():t+36e5))>now&&t<horizon})
+    .sort((a,b)=>evStart(a)-evStart(b));
+}
+function renderEvents(){
+  const box=$('evList');box.textContent='';
+  const all=allEvents().slice(0,14);
+  if(!all.length){const e=document.createElement('div');e.className='empty';e.textContent=S.calUrl?'Nothing coming up in the next two weeks.':'Nothing coming up. Add a calendar link in Settings, or tap + Add.';box.appendChild(e)}
+  all.forEach(e=>{
+    const r=document.createElement('div');r.className='ev';
+    const w=document.createElement('div');w.className='w';w.textContent=whenText(e);
+    const n=document.createElement('div');n.className='n';n.textContent=e.title||'(no title)';
+    const s=document.createElement('i');s.className='src'+(e.src==='l'?' loc':'');
+    r.append(w,n,s);
+    if(e.src==='l'){r.style.cursor='pointer';r.title='Tap to delete';r.onclick=()=>{localEv=localEv.filter(z=>z.id!==e.id);save('hub.events',localEv);renderEvents()}}
+    box.appendChild(r);
+  });
+  renderRibbon();
+}
+$('addEvent').onclick=()=>{
+  const d=new Date();$('eTitle').value='';$('eDate').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());$('eTime').value='';$('eventDlg').showModal();
+};
+$('eCancel').onclick=()=>$('eventDlg').close();
+$('eventForm').onsubmit=()=>{
+  const t=$('eTime').value,start=new Date($('eDate').value+'T'+(t||'00:00')+':00');
+  localEv.push({id:uid(),title:$('eTitle').value.trim(),start:start.toISOString(),allDay:!t});
+  save('hub.events',localEv);renderEvents();
+};
+async function pullCal(){
+  if(!S.calUrl||!/^https:\/\//.test(S.calUrl)){$('calNote').textContent='';return}
+  try{
+    const r=await fetch(S.calUrl,{cache:'no-store'});
+    const j=await r.json();
+    if(!Array.isArray(j))throw new Error('shape');
+    calEv=j.filter(e=>e&&e.start).map(e=>({title:String(e.title||''),start:e.start,end:e.end,allDay:!!e.allDay}));
+    const d=new Date();$('calNote').textContent='· synced '+fmtTime(d.getHours(),d.getMinutes());
+  }catch(e){$('calNote').textContent='· calendar link did not return events'}
+  renderEvents();
+}
+
+/* ---------- 24-hour ribbon ---------- */
+function renderRibbon(){
+  const box=$('ribbon');if(!box)return;box.textContent='';
+  const now=Date.now(),span=864e5,pct=t=>((t-now)/span*100);
+  const stops=[];
+  for(let i=0;i<=48;i++){
+    const t=now+i*span/48,a=sunPos(new Date(t),S.lat,S.lon).alt,c=skyAt(a);
+    stops.push(rgb(mix(c.top,c.bot,.5))+' '+(i/48*100).toFixed(1)+'%');
+  }
+  const bg=document.createElement('div');bg.className='rbg';bg.style.background='linear-gradient(90deg,'+stops.join(',')+')';box.appendChild(bg);
+  const first=Math.ceil(now/36e5)*36e5;
+  for(let k=0;k<25;k++){
+    const t=first+k*36e5;if(t>=now+span)break;
+    const d=new Date(t),h=d.getHours();if(h%3)continue;
+    const tk=document.createElement('div');tk.className='rtick';tk.style.left=pct(t)+'%';box.appendChild(tk);
+    const lb=document.createElement('div');lb.className='rtl';lb.style.left=pct(t)+'%';
+    lb.textContent=S.h24?pad(h):((h%12)||12)+(h>=12?'p':'a');box.appendChild(lb);
+  }
+  if(SUN.rise&&SUN.set){
+    [[SUN.rise-864e5,'rise'],[SUN.set-864e5,'set'],[SUN.rise,'rise'],[SUN.set,'set'],[SUN.rise+864e5,'rise'],[SUN.set+864e5,'set']].forEach(p=>{
+      if(p[0]<now||p[0]>=now+span)return;
+      const d=new Date(p[0]),el=document.createElement('div');el.className='rsun';el.style.left=clamp(pct(p[0]),6,94)+'%';
+      el.textContent=(p[1]==='rise'?'sunrise ':'sunset ')+fmtTime(d.getHours(),d.getMinutes());box.appendChild(el);
+    });
+  }
+  allEvents().forEach(e=>{
+    const s=evStart(e).getTime(),en=e.end?new Date(e.end).getTime():s+36e5;
+    if(e.allDay||en<now||s>=now+span)return;
+    const l=clamp(pct(s),0,100),w=Math.max(1.2,(Math.min(en,now+span)-Math.max(s,now))/span*100);
+    const el=document.createElement('div');el.className='rev'+(e.src==='l'?' loc':'');el.style.left=l+'%';el.style.width=Math.min(w,100-l)+'%';el.textContent=e.title||'';box.appendChild(el);
+  });
+  alarms.filter(a=>a.on).forEach(a=>{
+    const d=nextOcc(a,new Date(now));if(!d||d.getTime()>=now+span)return;
+    const el=document.createElement('div');el.className='ral';el.style.left=pct(d.getTime())+'%';el.title=a.label||'Alarm';box.appendChild(el);
+  });
+  timers.forEach(t=>{if(t.end<now+span&&t.end>now){const el=document.createElement('div');el.className='rtm';el.style.left=pct(t.end)+'%';box.appendChild(el)}});
+  const nw=document.createElement('div');nw.className='rnow';box.appendChild(nw);
+}
+
+/* ---------- weather ---------- */
+function wxText(c){
+  if(c===0)return 'Clear';if(c===1)return 'Mostly clear';if(c===2)return 'Partly cloudy';if(c===3)return 'Overcast';
+  if(c===45||c===48)return 'Fog';if(c>=51&&c<=57)return 'Drizzle';if(c>=61&&c<=67)return 'Rain';
+  if(c>=71&&c<=77)return 'Snow';if(c>=80&&c<=82)return 'Showers';if(c>=85&&c<=86)return 'Snow showers';if(c>=95)return 'Thunderstorm';return 'Cloudy';
+}
+function aqiText(a){return a<=50?'Good':a<=100?'Moderate':a<=150?'Poor for sensitive groups':a<=200?'Unhealthy':a<=300?'Very unhealthy':'Hazardous'}
+function renderWx(){
+  const box=$('wx');box.textContent='';
+  if(!W.loaded)return;
+  const mk=(t,b)=>{const s=document.createElement('span');if(b){const x=document.createElement('b');x.textContent=b;s.append(x,' '+t)}else s.textContent=t;return s};
+  if(W.temp!=null)box.appendChild(mk(' · '+wxText(W.code)+(W.feel!=null?' · feels '+Math.round(W.feel)+'°':''),Math.round(W.temp)+'°'));
+  if(W.aqi!=null){const s=mk(' · '+aqiText(W.aqi),'AQI '+Math.round(W.aqi));s.style.marginLeft='10px';box.appendChild(s)}
+}
+async function pullWeather(){
+  try{
+    const la=S.lat.toFixed(3),lo=S.lon.toFixed(3);
+    const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,precipitation&timezone=auto');
+    const j=await r.json(),c=j.current||{};
+    W.temp=c.temperature_2m;W.feel=c.apparent_temperature;W.code=c.weather_code||0;W.cc=typeof c.cloud_cover==='number'?c.cloud_cover:25;W.precip=c.precipitation||0;W.loaded=true;
+  }catch(e){}
+  try{
+    const r=await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+S.lat.toFixed(3)+'&longitude='+S.lon.toFixed(3)+'&current=us_aqi');
+    const j=await r.json();if(j.current&&typeof j.current.us_aqi==='number')W.aqi=j.current.us_aqi;
+  }catch(e){}
+  renderWx();updateSky();
+}
+
+/* ---------- flights + radar ---------- */
+const AIR={IGO:'IndiGo',AIC:'Air India',AXB:'Air India Express',VTI:'Vistara',SEJ:'SpiceJet',AKJ:'Akasa Air',IAD:'AIX Connect',LLR:'Alliance Air',SDG:'Star Air',FLY:'Fly91',UAE:'Emirates',QTR:'Qatar Airways',ETD:'Etihad',FDB:'flydubai',ABY:'Air Arabia',OMA:'Oman Air',GFA:'Gulf Air',SVA:'Saudia',KAC:'Kuwait Airways',SIA:'Singapore Airlines',THA:'Thai Airways',MAS:'Malaysia Airlines',CPA:'Cathay Pacific',BAW:'British Airways',VIR:'Virgin Atlantic',DLH:'Lufthansa',AFR:'Air France',KLM:'KLM',SWR:'Swiss',THY:'Turkish Airlines',AAL:'American Airlines',UAL:'United',DAL:'Delta',ACA:'Air Canada',QFA:'Qantas',ANA:'ANA',JAL:'Japan Airlines',KAL:'Korean Air',CES:'China Eastern',CSN:'China Southern',UBG:'US-Bangla',BBC:'Biman Bangladesh',ALK:'SriLankan',FDX:'FedEx',UPS:'UPS',GTI:'Atlas Air',BOX:'AeroLogic',IFC:'Indian Air Force'};
+const SOURCES=[
+  (la,lo,nm)=>'https://api.adsb.lol/v2/point/'+la+'/'+lo+'/'+nm,
+  (la,lo,nm)=>'https://api.airplanes.live/v2/point/'+la+'/'+lo+'/'+nm,
+  (la,lo,nm)=>'https://opendata.adsb.fi/api/v2/lat/'+la+'/lon/'+lo+'/dist/'+nm
+];
+const COMP=['N','NE','E','SE','S','SW','W','NW'];
+const compass=b=>COMP[Math.round(((b%360)+360)%360/45)%8];
+function hav(a,b,c,d){const x=(c-a)*RAD,y=(d-b)*RAD,q=Math.sin(x/2)**2+Math.cos(a*RAD)*Math.cos(c*RAD)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(q))}
+function brg(a,b,c,d){const y=Math.sin((d-b)*RAD)*Math.cos(c*RAD),x=Math.cos(a*RAD)*Math.sin(c*RAD)-Math.sin(a*RAD)*Math.cos(c*RAD)*Math.cos((d-b)*RAD);return (Math.atan2(y,x)/RAD+360)%360}
+const fDist=km=>S.units==='av'?(km/1.852).toFixed(1)+' nm':km.toFixed(1)+' km';
+const fAlt=ft=>ft==null?'altitude unknown':S.units==='av'?(Math.round(ft/100)*100).toLocaleString('en-IN')+' ft':(Math.round(ft*.3048/10)*10).toLocaleString('en-IN')+' m';
+const fAltS=ft=>ft==null?'':S.units==='av'?'FL'+pad(Math.round(ft/100)):(ft*.3048/1000).toFixed(1)+' km';
+const fSpd=kt=>kt==null?'':S.units==='av'?Math.round(kt)+' kt':Math.round(kt*1.852)+' km/h';
+const airline=c=>AIR[(c||'').slice(0,3)]||'';
+
+let flights=[],routes=new Map(),announced=new Map(),bannerTimer=null,pulling=false,pullTimer=null,announcing=false;
+const trails=new Map();
+const R={c:$('radar'),ctx:null,size:0,dpr:1,base:null,mpp:1,rpx:1,tiles:[],cache:new Map(),hit:[]};
+const PLANE=new Path2D('M12 2l1.8 7.2L22 13v2l-8.2-2.2L13 19l2.5 1.6V22L12 21l-3.5 1v-1.4L11 19l-.8-6.2L2 15v-2l8.2-3.8L12 2z');
+
+function sizeRadar(){
+  const wrap=$('radarWrap'),s=Math.floor(Math.min(wrap.clientWidth,wrap.clientHeight));
+  if(s<80)return;
+  R.size=s;R.dpr=Math.min(2,window.devicePixelRatio||1);
+  R.c.style.width=s+'px';R.c.style.height=s+'px';R.c.width=Math.round(s*R.dpr);R.c.height=Math.round(s*R.dpr);
+  R.ctx=R.c.getContext('2d');
+  R.base=document.createElement('canvas');R.base.width=R.c.width;R.base.height=R.c.height;
+  R.rpx=s/2-30;R.mpp=S.radiusKm*1000/R.rpx;
+  planTiles();paintBase();
+}
+function planTiles(){
+  R.tiles=[];
+  const cosL=Math.cos(S.lat*RAD),z=clamp(Math.round(Math.log2(156543.03*cosL/R.mpp)),3,14),n=Math.pow(2,z);
+  const mppz=156543.03*cosL/n,px=256*mppz/R.mpp;
+  const xc=(S.lon+180)/360*n,yc=(1-Math.log(Math.tan(S.lat*RAD)+1/Math.cos(S.lat*RAD))/Math.PI)/2*n;
+  const cx=R.size/2,cy=R.size/2,span=R.rpx/px;
+  for(let tx=Math.floor(xc-span);tx<=Math.floor(xc+span);tx++){
+    for(let ty=Math.floor(yc-span);ty<=Math.floor(yc+span);ty++){
+      if(ty<0||ty>=n||R.tiles.length>=49)continue;
+      const wx=((tx%n)+n)%n,url='https://'+'abc'[(wx+ty)%3]+'.basemaps.cartocdn.com/dark_nolabels/'+z+'/'+wx+'/'+ty+'.png';
+      let img=R.cache.get(url);
+      if(!img){img=new Image();img.onload=()=>{img._ok=true;paintBaseSoon()};img.onerror=()=>{};img.src=url;R.cache.set(url,img)}
+      R.tiles.push({img:img,x:cx+(tx-xc)*px,y:cy+(ty-yc)*px,s:px});
+    }
+  }
+}
+let paintT=null;
+function paintBaseSoon(){clearTimeout(paintT);paintT=setTimeout(paintBase,60)}
+function paintBase(){
+  if(!R.base)return;
+  const b=R.base.getContext('2d'),s=R.size,c=s/2;
+  b.setTransform(R.dpr,0,0,R.dpr,0,0);b.clearRect(0,0,s,s);
+  b.save();b.beginPath();b.arc(c,c,R.rpx,0,6.283);b.clip();
+  b.fillStyle='rgba(8,12,28,.42)';b.fillRect(0,0,s,s);
+  b.globalAlpha=.5;
+  R.tiles.forEach(t=>{if(t.img._ok)try{b.drawImage(t.img,t.x,t.y,t.s+.6,t.s+.6)}catch(e){}});
+  b.restore();
+}
+function pt(lat,lon){
+  const dx=(lon-S.lon)*111320*Math.cos(S.lat*RAD),dy=(lat-S.lat)*110574;
+  return [R.size/2+dx/R.mpp,R.size/2-dy/R.mpp];
+}
+function drawRadar(ts){
+  const ctx=R.ctx;if(!ctx||!R.base)return;
+  const s=R.size,c=s/2,rp=R.rpx;
+  ctx.setTransform(R.dpr,0,0,R.dpr,0,0);ctx.clearRect(0,0,s,s);
+  ctx.drawImage(R.base,0,0,s,s);
+  ctx.lineWidth=1;
+  for(let i=1;i<=3;i++){
+    ctx.strokeStyle='rgba(255,255,255,'+(i===3?.3:.13)+')';ctx.beginPath();ctx.arc(c,c,rp*i/3,0,6.283);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='10px "DM Mono",monospace';ctx.textAlign='left';
+    ctx.fillText(fDist(S.radiusKm*i/3),c+rp*i/3*.7071+4,c-rp*i/3*.7071-3);
+  }
+  for(let a=0;a<360;a+=30){
+    const r0=rp,r1=rp+(a%90===0?0:6),rr=a*RAD;
+    ctx.strokeStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.moveTo(c+Math.sin(rr)*(rp-6),c-Math.cos(rr)*(rp-6));ctx.lineTo(c+Math.sin(rr)*(rp),c-Math.cos(rr)*(rp));ctx.stroke();
+  }
+  ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='500 12px "DM Mono",monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  [['N',0],['E',90],['S',180],['W',270]].forEach(p=>{ctx.fillText(p[0],c+Math.sin(p[1]*RAD)*(rp+16),c-Math.cos(p[1]*RAD)*(rp+16))});
+  ctx.textBaseline='alphabetic';
+  const ar=rp*S.alertKm/S.radiusKm;
+  ctx.save();ctx.setLineDash([5,6]);ctx.strokeStyle='rgba(255,196,107,.75)';ctx.fillStyle='rgba(255,196,107,.06)';ctx.beginPath();ctx.arc(c,c,ar,0,6.283);ctx.fill();ctx.stroke();ctx.restore();
+  if(S.fx){
+    const ang=(ts/6500)%1*6.283;
+    try{
+      const g=ctx.createConicGradient(ang-1.0,c,c);
+      g.addColorStop(0,'rgba(155,212,255,0)');g.addColorStop(1.0/6.283,'rgba(155,212,255,.2)');g.addColorStop(1.0/6.283+.001,'rgba(155,212,255,0)');g.addColorStop(1,'rgba(155,212,255,0)');
+      ctx.save();ctx.beginPath();ctx.arc(c,c,rp,0,6.283);ctx.clip();ctx.fillStyle=g;ctx.fillRect(0,0,s,s);ctx.restore();
+    }catch(e){}
+    ctx.strokeStyle='rgba(155,212,255,.35)';ctx.beginPath();ctx.moveTo(c,c);ctx.lineTo(c+Math.sin(ang)*rp,c-Math.cos(ang)*rp);ctx.stroke();
+  }
+  const pr=((ts%2400)/2400);
+  ctx.fillStyle='rgba(255,196,107,'+(.5*(1-pr))+')';ctx.beginPath();ctx.arc(c,c,5+pr*20,0,6.283);ctx.fill();
+  ctx.fillStyle='#ffc46b';ctx.beginPath();ctx.arc(c,c,5,0,6.283);ctx.fill();
+  R.hit=[];
+  const nowMs=Date.now();
+  flights.forEach(f=>{
+    const dt=clamp((nowMs-f.t)/1000,0,45);
+    let lat=f.lat,lon=f.lon;
+    if(f.gs!=null&&dt>0){
+      const dm=f.gs*0.514444*dt,tr=f.trk*RAD;
+      lat+=dm*Math.cos(tr)/110574;lon+=dm*Math.sin(tr)/(111320*Math.cos(lat*RAD));
+    }
+    const p=pt(lat,lon);
+    if(Math.hypot(p[0]-c,p[1]-c)>rp+4)return;
+    const near=hav(S.lat,S.lon,lat,lon)<=S.alertKm,col=near?'#ffc46b':'#9bd4ff';
+    const tr=trails.get(f.hex);
+    if(tr&&tr.length>1){
+      ctx.lineWidth=1.5;
+      for(let i=1;i<tr.length;i++){
+        const a=pt(tr[i-1].lat,tr[i-1].lon),b2=pt(tr[i].lat,tr[i].lon);
+        ctx.strokeStyle='rgba('+(near?'255,196,107':'155,212,255')+','+(i/tr.length*.5)+')';
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b2[0],b2[1]);ctx.stroke();
+      }
+    }
+    ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(f.trk*RAD);ctx.scale(.9,.9);ctx.translate(-12,-12);
+    ctx.shadowColor=col;ctx.shadowBlur=10;ctx.fillStyle=col;ctx.fill(PLANE);ctx.restore();
+    if(near){ctx.strokeStyle='rgba(255,196,107,'+(.6*(1-pr))+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p[0],p[1],10+pr*14,0,6.283);ctx.stroke()}
+    ctx.textAlign='left';ctx.font='500 11px "DM Mono",monospace';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=4;
+    ctx.fillText(f.call||f.hex,p[0]+14,p[1]-1);
+    ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='10px "DM Mono",monospace';ctx.fillText(fAltS(f.alt),p[0]+14,p[1]+11);
+    ctx.shadowBlur=0;
+    R.hit.push({hex:f.hex,x:p[0],y:p[1]});
+  });
+}
+R.c.addEventListener('pointerdown',e=>{
+  const r=R.c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  let best=null,bd=34;
+  R.hit.forEach(h=>{const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}});
+  if(best)showFlight(best.hex);
+});
+
+function setStatus(kind,txt){$('rstat').className=kind;$('stTxt').textContent=txt}
+async function pullFlights(){
+  if(pulling)return;pulling=true;
+  const nm=clamp(Math.round(S.radiusKm/1.852),5,250);
+  let ok=false;
+  for(const mk of SOURCES){
+    try{
+      const r=await fetch(mk(S.lat.toFixed(4),S.lon.toFixed(4),nm),{cache:'no-store'});
+      if(!r.ok)continue;
+      const j=await r.json();
+      handleAircraft(j.ac||j.aircraft||[]);ok=true;break;
+    }catch(e){}
+  }
+  if(!ok)setStatus('err','Flight feed unreachable, retrying');
+  pulling=false;
+}
+function handleAircraft(list){
+  const out=[],t=Date.now();
+  list.forEach(a=>{
+    if(a.lat==null||a.lon==null||a.alt_baro==='ground')return;
+    const f={hex:a.hex,call:(a.flight||'').trim(),reg:a.r||'',type:a.desc||a.t||'',alt:typeof a.alt_baro==='number'?a.alt_baro:(typeof a.alt_geom==='number'?a.alt_geom:null),gs:typeof a.gs==='number'?a.gs:null,trk:typeof a.track==='number'?a.track:0,lat:a.lat,lon:a.lon,vr:a.baro_rate,t:t};
+    f.dist=hav(S.lat,S.lon,f.lat,f.lon);f.dir=brg(S.lat,S.lon,f.lat,f.lon);
+    if(f.dist<=S.radiusKm)out.push(f);
+  });
+  out.sort((a,b)=>a.dist-b.dist);
+  const seen=new Set();
+  out.forEach(f=>{seen.add(f.hex);const tr=trails.get(f.hex)||[];tr.push({lat:f.lat,lon:f.lon});trails.set(f.hex,tr.slice(-8))});
+  trails.forEach((v,k)=>{if(!seen.has(k))trails.delete(k)});
+  flights=out;renderList();
+  const d=new Date();
+  setStatus('ok',out.length+' aircraft · '+fmtTime(d.getHours(),d.getMinutes()));
+  fetchRoutes(out.filter(f=>f.call&&!routes.has(f.call)).slice(0,12));
+  maybeAnnounce();
+}
+function renderList(){
+  const box=$('flist');box.textContent='';
+  if(!flights.length){const n=document.createElement('div');n.className='fnone';n.textContent='No aircraft in range right now.';box.appendChild(n);return}
+  flights.slice(0,3).forEach(f=>{
+    const r=document.createElement('div');r.className='fp'+(f.dist<=S.alertKm?' near':'');
+    const c=document.createElement('div');c.className='c';c.textContent=f.call||f.hex;
+    const a=document.createElement('div');a.className='a';a.textContent=routes.get(f.call)||airline(f.call)||f.type||' ';
+    const k=document.createElement('div');k.className='k';k.textContent=fDist(f.dist)+' '+compass(f.dir)+' · '+fAltS(f.alt);
+    r.append(c,a,k);r.onclick=()=>showFlight(f.hex);box.appendChild(r);
+  });
+}
+async function fetchRoutes(list){
+  if(!list.length)return;
+  list.forEach(f=>routes.set(f.call,''));
+  try{
+    const r=await fetch('https://api.adsb.lol/api/0/routeset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({planes:list.map(f=>({callsign:f.call,lat:f.lat,lng:f.lon}))})});
+    if(!r.ok)return;
+    const j=await r.json();
+    (Array.isArray(j)?j:[]).forEach(x=>{
+      if(!x||!x.callsign)return;
+      let txt='';const ap=x._airports;
+      if(Array.isArray(ap)&&ap.length>=2)txt=ap.map(p=>(p.location||p.name||p.iata||'')+(p.iata?' ('+p.iata+')':'')).join(' to ');
+      else if(x._airport_codes_iata)txt=String(x._airport_codes_iata).replace(/-/g,' to ');
+      routes.set(x.callsign,txt);
+    });
+    renderList();
+  }catch(e){}
+}
+function describe(f,full){
+  const air=airline(f.call),name=(air?air+' ':'')+(f.call||f.hex),route=routes.get(f.call)||'';
+  const where=f.dist<2.5?'Overhead right now':fDist(f.dist)+' '+compass(f.dir)+' of you';
+  const vr=f.vr==null?'':f.vr>300?', climbing':f.vr<-300?', descending':', level';
+  const lines=full
+    ?[route,[f.type,f.reg].filter(Boolean).join(' · '),fAlt(f.alt)+(f.gs!=null?' at '+fSpd(f.gs):'')+vr+', heading '+Math.round(f.trk)+'° '+compass(f.trk),where]
+    :[route,where+' · '+fAlt(f.alt)];
+  const speech=name.replace(/(\d)/g,'$1 ')+'. '+(full?[route&&'Flying '+route,f.type,where,fAlt(f.alt)+(f.gs!=null?', '+fSpd(f.gs):'')].filter(Boolean).join('. '):where)+'.';
+  return {head:name,lines:lines.filter(Boolean),speech:speech};
+}
+function showBanner(d,hold){
+  const b=$('banner');b.textContent='';
+  const h=document.createElement('div');h.className='h';h.textContent=d.head;b.appendChild(h);
+  d.lines.forEach((l,i)=>{const p=document.createElement('p');if(i>0&&d.lines.length>2)p.className='d';p.textContent=l;b.appendChild(p)});
+  b.classList.add('show');clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('show'),hold||14000);
+}
+function showFlight(hex){const f=flights.find(z=>z.hex===hex);if(f)showBanner(describe(f,true),12000)}
+function speak(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+async function maybeAnnounce(){
+  if(S.announce==='off'||announcing)return;
+  const now=Date.now();
+  announced.forEach((t,k)=>{if(now-t>20*60000)announced.delete(k)});
+  const f=flights.find(z=>z.dist<=S.alertKm&&!announced.has(z.hex));
+  if(!f)return;
+  announcing=true;announced.set(f.hex,now);
+  if(f.call&&!routes.get(f.call))await Promise.race([fetchRoutes([f]),new Promise(r=>setTimeout(r,2500))]);
+  const d=describe(f,S.detail==='full');
+  showBanner(d,S.detail==='full'?16000:9000);
+  if(S.announce==='voice')speak(d.speech);
+  announcing=false;
+}
+function renderToggles(){
+  $('bAlert').textContent='ALERTS: '+(S.announce==='off'?'OFF':S.announce==='voice'?'BANNER + VOICE':'BANNER');
+  $('bAlert').classList.toggle('on',S.announce!=='off');
+  $('bDetail').textContent='DETAIL: '+(S.detail==='full'?'FULL':'SHORT');
+  $('bDetail').classList.toggle('on',S.detail==='full');
+}
+$('bAlert').onclick=()=>{S.announce=S.announce==='off'?'banner':S.announce==='banner'?'voice':'off';saveS();renderToggles();if(S.announce==='voice')speak('Voice alerts on')};
+$('bDetail').onclick=()=>{S.detail=S.detail==='full'?'short':'full';saveS();renderToggles()};
+function schedulePull(){clearInterval(pullTimer);pullTimer=setInterval(pullFlights,S.refresh*1000)}
+
+/* ---------- Spotify ---------- */
+const SPK='hub.spotify',SPSC='user-read-currently-playing user-read-playback-state user-modify-playback-state';
+const redir=location.origin+location.pathname;
+let sp=null;
+const b64u=u8=>btoa(String.fromCharCode.apply(null,u8)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function spLogin(){
+  if(!S.spId){$('sSp').focus();return}
+  try{
+    const v=b64u(crypto.getRandomValues(new Uint8Array(48)));
+    const ch=b64u(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));
+    localStorage.setItem('hub.spv',v);
+    location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:S.spId,response_type:'code',redirect_uri:redir,code_challenge_method:'S256',code_challenge:ch,scope:SPSC});
+  }catch(e){$('geoMsg').textContent='Spotify sign-in needs an https page.'}
+}
+async function spExchange(code){
+  try{
+    const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:S.spId,grant_type:'authorization_code',code:code,redirect_uri:redir,code_verifier:localStorage.getItem('hub.spv')||''})});
+    if(r.ok){const j=await r.json();save(SPK,{access:j.access_token,refresh:j.refresh_token,exp:Date.now()+j.expires_in*1000})}
+  }catch(e){}
+  history.replaceState(null,'',location.pathname);
+}
+async function spToken(){
+  let t=load(SPK,null);if(!t)return null;
+  if(Date.now()<t.exp-30000)return t.access;
+  try{
+    const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:t.refresh,client_id:S.spId})});
+    if(!r.ok){if(r.status===400||r.status===401)localStorage.removeItem(SPK);return null}
+    const j=await r.json();
+    t={access:j.access_token,refresh:j.refresh_token||t.refresh,exp:Date.now()+j.expires_in*1000};save(SPK,t);return t.access;
+  }catch(e){return null}
+}
+async function spPoll(){
+  const tk=await spToken();
+  if(!tk){sp=null;renderSp();return}
+  try{
+    const r=await fetch('https://api.spotify.com/v1/me/player/currently-playing',{headers:{Authorization:'Bearer '+tk}});
+    if(r.status===204)sp={idle:true};
+    else if(r.ok){
+      const j=await r.json();
+      if(j&&j.item){
+        const im=(j.item.album&&j.item.album.images)||[];
+        sp={title:j.item.name,artist:(j.item.artists||[]).map(a=>a.name).join(', '),art:(im[1]||im[0]||{}).url||'',prog:j.progress_ms||0,dur:j.item.duration_ms||1,playing:!!j.is_playing,at:Date.now()};
+      }else sp={idle:true};
+    }
+  }catch(e){}
+  renderSp();
+}
+async function spCmd(method,path){
+  const tk=await spToken();if(!tk)return;
+  try{await fetch('https://api.spotify.com/v1/me/player/'+path,{method:method,headers:{Authorization:'Bearer '+tk}})}catch(e){}
+  setTimeout(spPoll,500);
+}
+function renderSp(){
+  const box=$('sp');box.textContent='';
+  if(!load(SPK,null)){
+    box.style.display='block';
+    const j=document.createElement('div');j.className='join';j.textContent='Spotify is not connected';
+    const b=document.createElement('button');b.type='button';b.textContent=S.spId?'Connect Spotify':'Set up Spotify';
+    b.onclick=()=>S.spId?spLogin():openSettings();
+    j.appendChild(document.createElement('br'));j.appendChild(b);box.appendChild(j);return;
+  }
+  box.style.display='grid';
+  const art=document.createElement('div');art.className='art';
+  if(sp&&sp.art&&/^https:\/\//.test(sp.art))art.style.backgroundImage='url("'+sp.art.replace(/"/g,'')+'")';
+  const mid=document.createElement('div');mid.style.minWidth='0';
+  const tt=document.createElement('div');tt.className='tt';
+  const ar=document.createElement('div');ar.className='ar';
+  if(sp&&!sp.idle){tt.textContent=sp.title;ar.textContent=sp.artist}else{tt.textContent='Nothing playing';ar.textContent='Start music on any Spotify device'}
+  const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('b');fill.id='spFill';bar.appendChild(fill);
+  const ctr=document.createElement('div');ctr.className='ctr';
+  const mk=(t,fn,l)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',l);b.onclick=fn;return b};
+  ctr.append(mk('Prev',()=>spCmd('POST','previous'),'Previous track'),mk(sp&&sp.playing?'Pause':'Play',()=>spCmd('PUT',sp&&sp.playing?'pause':'play'),'Play or pause'),mk('Next',()=>spCmd('POST','next'),'Next track'));
+  mid.append(tt,ar,bar,ctr);box.append(art,mid);
+  tickSpotify();
+}
+function tickSpotify(){
+  const f=$('spFill');if(!f||!sp||sp.idle)return;
+  f.style.width=(Math.min(sp.dur,sp.prog+(sp.playing?Date.now()-sp.at:0))/sp.dur*100)+'%';
+}
+$('spLogin').onclick=()=>{readForm();saveS();spLogin()};
+$('spOut').onclick=()=>{try{localStorage.removeItem(SPK)}catch(e){}sp=null;renderSp()};
+
+/* ---------- settings dialog ---------- */
+function openSettings(){
+  $('sLat').value=S.lat;$('sLon').value=S.lon;
+  $('sRad').value=S.radiusKm;$('sAl').value=S.alertKm;$('sRef').value=String(S.refresh);$('sUnits').value=S.units;
+  $('sH24').value=S.h24?'1':'0';$('sBr').value=S.bright;$('sAuto').checked=S.autoDim;$('sFx').checked=S.fx;
+  $('sSp').value=S.spId;$('sCal').value=S.calUrl;$('redir').textContent=redir;$('geoMsg').textContent='';$('calCode').textContent=CAL_CODE;
+  syncLabels();$('setDlg').showModal();
+}
+function syncLabels(){$('vRad').textContent=$('sRad').value+' km';$('vAl').textContent=$('sAl').value+' km';$('vBr').textContent=$('sBr').value+'%'}
+['sRad','sAl','sBr'].forEach(id=>$(id).addEventListener('input',syncLabels));
+$('sBr').addEventListener('input',()=>{S.bright=Number($('sBr').value);updateDim(new Date())});
+function readForm(){
+  const la=parseFloat($('sLat').value),lo=parseFloat($('sLon').value);
+  if(isFinite(la)&&la>=-90&&la<=90)S.lat=la;
+  if(isFinite(lo)&&lo>=-180&&lo<=180)S.lon=lo;
+  S.radiusKm=Number($('sRad').value);S.alertKm=Math.min(Number($('sAl').value),S.radiusKm);
+  S.refresh=Number($('sRef').value);S.units=$('sUnits').value;S.h24=$('sH24').value==='1';
+  S.bright=Number($('sBr').value);S.autoDim=$('sAuto').checked;S.fx=$('sFx').checked;
+  S.spId=$('sSp').value.trim();S.calUrl=$('sCal').value.trim();
+}
+$('gear').onclick=openSettings;
+$('sClose').onclick=()=>$('setDlg').close();
+$('sGeo').onclick=()=>{
+  if(!navigator.geolocation){$('geoMsg').textContent='Location is not available here.';return}
+  $('geoMsg').textContent='Finding you…';
+  navigator.geolocation.getCurrentPosition(p=>{$('sLat').value=p.coords.latitude.toFixed(4);$('sLon').value=p.coords.longitude.toFixed(4);$('geoMsg').textContent='Filled in. Press Save.'},
+    ()=>{$('geoMsg').textContent='Could not get location. Type it in, or open this page over https.'},{timeout:10000});
+};
+$('setForm').onsubmit=()=>{
+  readForm();saveS();calcSun();sizeRadar();renderToggles();renderAlarms();renderEvents();renderSp();
+  schedulePull();pullFlights();pullWeather();pullCal();tick();
+};
+
+/* ---------- main loop and boot ---------- */
+let lastFrame=0;
+function frame(ts){
+  const gap=S.fx?50:1000;
+  if(ts-lastFrame>=gap){
+    const dt=Math.min(.2,(ts-lastFrame)/1000);lastFrame=ts;
+    guard(drawFx)(ts,S.fx?dt:0);guard(drawRadar)(ts);
+  }
+  requestAnimationFrame(frame);
+}
+window.addEventListener('resize',()=>{fxResize();sizeRadar()});
+if(window.ResizeObserver)new ResizeObserver(()=>sizeRadar()).observe($('radarWrap'));
+
+(async function boot(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('code')&&S.spId)await spExchange(q.get('code'));
+  calcSun();
+  guard(fxResize)();
+  guard(renderToggles)();guard(renderAlarms)();guard(renderTimers)();guard(renderEvents)();guard(renderSp)();guard(renderList)();
+  guard(sizeRadar)();
+  tick();guard(updateSky)();guard(renderRibbon)();
+  setInterval(tick,1000);
+  setStatus('','Looking for aircraft');
+  pullFlights();schedulePull();
+  pullWeather();setInterval(pullWeather,15*60000);
+  pullCal();setInterval(pullCal,5*60000);
+  spPoll();setInterval(spPoll,5000);
+  setInterval(keepAwake,5*60000);
+  requestAnimationFrame(frame);
+})();
+})();
+</script>
+</body>
+</html>
