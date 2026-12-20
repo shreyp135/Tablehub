@@ -109,7 +109,7 @@ select option{color:#111}
 .fctl{display:flex;gap:6px}.fctl button{min-height:32px;padding:2px 12px;font-size:12.5px}
 #rstat{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--dim);margin-top:-6px}
 #rstat i{width:8px;height:8px;border-radius:50%;background:var(--faint)}#rstat.ok i{background:#8fe3b8}#rstat.err i{background:var(--red)}
-#radarWrap{position:relative;width:100%;aspect-ratio:1;max-height:46vh;display:grid;place-items:center;margin:0 auto;flex:none}
+#radarWrap{touch-action:none;position:relative;width:100%;aspect-ratio:1;max-height:46vh;display:grid;place-items:center;margin:0 auto;flex:none}
 #radar{display:block;touch-action:manipulation}
 #banner{position:absolute;left:50%;top:6px;transform:translate(-50%,-10px);width:min(440px,94%);background:rgba(12,16,34,.92);backdrop-filter:blur(20px);border:1px solid var(--lamp);border-radius:18px;padding:14px 16px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:5}
 #banner.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -119,7 +119,7 @@ select option{color:#111}
 .fp{display:grid;grid-template-columns:1fr auto;column-gap:14px;padding:13px 2px;border-top:1px solid var(--hair);cursor:pointer}
 .fp .c{font-weight:600;color:var(--ice)}.fp.near .c{color:var(--lamp)}
 .fp .a{font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fp .k{grid-column:2;grid-row:1/3;align-self:center;text-align:right;font-size:12.5px;color:var(--dim)}
+.fp .k{grid-column:2;grid-row:1/4;align-self:center;text-align:right;font-size:12.5px;color:var(--dim)}
 .fnone{color:var(--dim);padding:10px 2px;border-top:1px solid var(--hair)}
 #dim{position:fixed;inset:0;background:#000;pointer-events:none;z-index:900;opacity:0;transition:opacity 1s}
 #ring,#start{position:fixed;inset:0;z-index:1000;display:none;place-items:center;text-align:center;background:rgba(4,6,14,.6);backdrop-filter:blur(22px);padding:24px}
@@ -144,6 +144,26 @@ details{font-size:13px;color:var(--dim)}summary{cursor:pointer;min-height:32px;d
 pre{margin:6px 0 0;padding:10px;background:rgba(0,0,0,.35);border-radius:10px;font:11.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ice);overflow:auto;user-select:text;white-space:pre}
 @media (max-aspect-ratio:1/1),(max-width:900px){body{overflow:auto}#app{height:auto;min-height:100%;grid-template-columns:1fr;padding:18px}#sp{flex-direction:column;min-height:680px}.np{width:auto}.top{grid-template-columns:1fr}.evbox .scroll{max-height:none}#radarWrap{max-height:none}.g2{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){#orb{transition:none}}
+
+#sleepBtn{position:absolute;right:92px;top:0;min-height:32px;padding:2px 14px;font-size:13px}
+#wake{display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;opacity:.55;background:rgba(0,0,0,.4)}
+body.sleep #wake{display:block}
+body.sleep{background:#000;--ink:#dcb47e;--dim:rgba(220,180,126,.68);--faint:rgba(220,180,126,.42);--hair:rgba(220,180,126,.2);--lamp:#d9a05b;--ice:#cdaa78}
+body.sleep #skyBg,body.sleep #fx,body.sleep #orb,body.sleep #veil,body.sleep #haze,body.sleep #sp,body.sleep .evbox,body.sleep #wx,body.sleep #sunline,body.sleep .fh,body.sleep #rstat,body.sleep #radarWrap,body.sleep #gear,body.sleep #sleepBtn{display:none}
+body.sleep #app{grid-template-columns:minmax(0,720px);justify-content:center;align-content:center;text-align:center}
+body.sleep .top{grid-template-columns:1fr}body.sleep .tools{justify-content:center}
+body.sleep #time{justify-content:center;font-size:clamp(80px,min(20vw,36vh),280px)}
+body.sleep #flist{flex:none;text-align:left}
+#zoom{position:absolute;right:0;bottom:0;display:flex;flex-direction:column;gap:6px;z-index:3}
+#zoom button{width:38px;height:38px;min-height:0;padding:0;font-size:18px;background:rgba(8,11,24,.6)}
+.ev.task .n::before{content:"";display:inline-block;width:11px;height:11px;border:1.6px solid var(--lamp);border-radius:50%;margin-right:9px;vertical-align:-1px}
+.fp .c span{font-weight:400;color:var(--dim)}
+.fp .a{color:var(--ink)}.fp .b{font-size:12.5px;color:var(--dim)}
+.ctr button{position:relative}
+.rb{position:absolute;right:8px;top:6px;font:600 11px var(--sans);color:var(--lamp)}
+#spVolN{min-width:40px;font-size:12.5px;color:var(--dim);text-align:right}
+#spMsg:empty{display:none}
+button:active{transform:scale(.96)}
 </style>
 </head>
 <body>
@@ -157,7 +177,7 @@ pre{margin:6px 0 0;padding:10px;background:rgba(0,0,0,.35);border-radius:10px;fo
   <section class="col">
     <div class="top">
       <header class="hero">
-        <button id="gear" type="button">Settings</button>
+        <button id="sleepBtn" type="button">Sleep</button><button id="gear" type="button">Settings</button>
         <div id="time"><span id="hm">--:--</span><span id="ap"></span><span id="sec"></span></div>
         <div id="date">Loading</div>
         <div id="sunline"></div>
@@ -178,10 +198,11 @@ pre{margin:6px 0 0;padding:10px;background:rgba(0,0,0,.35);border-radius:10px;fo
   <section class="col">
     <div class="fh"><h2 class="h">Overhead</h2><div class="fctl"><button id="bAlert" type="button">Alerts</button><button id="bDetail" type="button">Detail</button></div></div>
     <div id="rstat"><i></i><span id="stTxt">Starting</span></div>
-    <div id="radarWrap"><canvas id="radar"></canvas><div id="banner" role="status" aria-live="polite"></div></div>
+    <div id="radarWrap"><canvas id="radar"></canvas><div id="zoom"><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zOut" aria-label="Zoom out">&minus;</button><button type="button" id="zRe" aria-label="Reset view">&#8634;</button></div><div id="banner" role="status" aria-live="polite"></div></div>
     <div id="flist"></div>
   </section>
 </main>
+<button id="wake" type="button">Wake up</button>
 
 <div id="dim"></div>
 
@@ -226,6 +247,7 @@ pre{margin:6px 0 0;padding:10px;background:rgba(0,0,0,.35);border-radius:10px;fo
   <form method="dialog" id="eventForm">
     <h3>New event</h3>
     <label>Title<input type="text" id="eTitle" maxlength="80" required></label>
+    <label>Add as<select id="eKind"><option value="event">Event</option><option value="task">Task or reminder</option></select></label>
     <div class="g2">
       <label>Date<input type="date" id="eDate" required></label>
       <label>Time<input type="time" id="eTime"></label>
@@ -257,7 +279,7 @@ pre{margin:6px 0 0;padding:10px;background:rgba(0,0,0,.35);border-radius:10px;fo
     <pre id="diag">Press the button to see which flight source works.</pre>
     <details><summary>When no source works: set up a free relay</summary>
       <p class="note">Some networks or browsers block the public flight feeds. A free Cloudflare Worker fetches them for you. Create one at workers.cloudflare.com, paste this, deploy, and put its address above.</p>
-      <pre>const OK=/^https:\/\/(api\.adsb\.lol|api\.airplanes\.live|opendata\.adsb\.fi|api\.adsb\.one|globe\.airplanes\.live|globe\.adsb\.fi|opensky-network\.org|hexdb\.io)\//;
+      <pre>const OK=/^https:\/\/(api\.adsb\.lol|api\.airplanes\.live|opendata\.adsb\.fi|api\.adsb\.one|globe\.airplanes\.live|globe\.adsb\.fi|opensky-network\.org|hexdb\.io|api\.adsbdb\.com)\//;
 const O={'api.airplanes.live':'https://globe.airplanes.live','opendata.adsb.fi':'https://globe.adsb.fi','globe.airplanes.live':'https://globe.airplanes.live','globe.adsb.fi':'https://globe.adsb.fi'};
 const C={'access-control-allow-origin':'*','access-control-allow-methods':'GET,OPTIONS'};
 export default{async fetch(q){
@@ -282,7 +304,7 @@ export default{async fetch(q){
     <label>Calendar link<input type="url" id="sCal" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label>
     <details>
       <summary>How to get this link (2 minutes)</summary>
-      <p class="note">Go to script.google.com, make a new project, replace the code with this, then Deploy &gt; New deployment &gt; Web app, run as Me, access Anyone. Paste the Web app URL above. Anyone with the link can read your event titles, so keep it private.</p>
+      <p class="note">Go to script.google.com, make a new project and replace the code with this. In the left sidebar click + next to Services and add Google Tasks API. Then Deploy &gt; New deployment &gt; Web app, run as Me, access Anyone, and approve the permissions. If you already have a link, use Deploy &gt; Manage deployments &gt; Edit &gt; New version so the link stays the same. This shows events, tasks and Calendar reminders, and lets the hub add events and tasks to Google. Anyone with the link can read and add them, so keep it private.</p>
       <pre id="calCode"></pre>
     </details>
     <h4>Spotify</h4>
@@ -312,7 +334,7 @@ function guard(fn){return function(){try{return fn.apply(this,arguments)}catch(e
 const DEF={lat:28.4089,lon:77.3178,radiusKm:40,alertKm:12,refresh:15,units:'metric',h24:false,announce:'banner',detail:'full',bright:100,autoDim:true,fx:!reduce,spId:'',calUrl:'',relay:'',fr24:'',showSec:false};
 let S=Object.assign({},DEF,load('hub.settings',{}));
 const saveS=()=>save('hub.settings',S);
-const CAL_CODE="function doGet(){\n  var now=new Date(), end=new Date(now.getTime()+14*864e5), out=[];\n  CalendarApp.getAllCalendars().forEach(function(c){\n    if(!c.isSelected())return;\n    c.getEvents(now,end).forEach(function(e){\n      out.push({title:e.getTitle(),start:e.getStartTime().toISOString(),\n        end:e.getEndTime().toISOString(),allDay:e.isAllDayEvent()});\n    });\n  });\n  out.sort(function(a,b){return a.start<b.start?-1:1});\n  return ContentService.createTextOutput(JSON.stringify(out))\n    .setMimeType(ContentService.MimeType.JSON);\n}";
+const CAL_CODE="// Add the \"Google Tasks API\" under Services (+) in the left sidebar.\nfunction doGet(e){\n  var p=(e&&e.parameter)||{}, out={ok:true};\n  if(p.action==='add'){\n    var s=new Date(p.start), c=CalendarApp.getDefaultCalendar();\n    if(p.allDay==='1')c.createAllDayEvent(p.title,s);\n    else c.createEvent(p.title,s,new Date(s.getTime()+3600000));\n  }else if(p.action==='addTask'){\n    Tasks.Tasks.insert({title:p.title,due:p.due+'T00:00:00.000Z'},'@default');\n  }else if(p.action==='done'){\n    Tasks.Tasks.patch({status:'completed'},p.list,p.id);\n  }else{\n    var now=new Date(), end=new Date(now.getTime()+14*864e5); out=[];\n    CalendarApp.getAllCalendars().forEach(function(c){\n      if(!c.isSelected())return;\n      c.getEvents(now,end).forEach(function(v){\n        out.push({title:v.getTitle(),start:v.getStartTime().toISOString(),\n          end:v.getEndTime().toISOString(),allDay:v.isAllDayEvent()});\n      });\n    });\n    try{(Tasks.Tasklists.list().items||[]).forEach(function(l){\n      (Tasks.Tasks.list(l.id,{showCompleted:false,maxResults:50}).items||[]).forEach(function(t){\n        if(t.due)out.push({title:t.title,start:t.due,due:t.due.substr(0,10),allDay:true,task:true,id:t.id,list:l.id});\n      });\n    });}catch(x){}\n    out.sort(function(a,b){return a.start<b.start?-1:1});\n  }\n  return ContentService.createTextOutput(JSON.stringify(out))\n    .setMimeType(ContentService.MimeType.JSON);\n}";
 
 /* ---------- sun, moon, sky ---------- */
 function sunPos(d,lat,lon){
@@ -462,8 +484,10 @@ function tick(){
   guard(checkAlarms)(d);guard(checkTimers)();guard(updateDim)(d);guard(tickSpotify)();guard(renderChips)();
   if(d.getMinutes()!==lastMin){lastMin=d.getMinutes();guard(updateSky)();guard(renderRibbon)();guard(renderNext)()}
 }
+let sleepOn=false;
+function setSleep(v){sleepOn=v;document.body.classList.toggle('sleep',v);if(v&&window.speechSynthesis)speechSynthesis.cancel();updateDim(new Date());renderList();radDirty=true;sizeRadar()}
 function updateDim(d){
-  let lvl=S.bright/100;const hr=d.getHours();
+  let lvl=S.bright/100;if(sleepOn)lvl=Math.min(lvl,.4);const hr=d.getHours();
   if(S.autoDim&&(hr>=23||hr<6))lvl=Math.min(lvl,.35);
   $('dim').style.opacity=String(1-Math.max(.15,lvl));
 }
@@ -651,12 +675,12 @@ function whenText(e){
   const d=evStart(e),now=new Date();
   const diff=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
   const day=diff===0?'Today':diff===1?'Tomorrow':d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
-  return e.allDay?day+', all day':day+', '+fmtTime(d.getHours(),d.getMinutes());
+  if(e.task&&diff<0)return 'Overdue';return e.task?day:e.allDay?day+', all day':day+', '+fmtTime(d.getHours(),d.getMinutes());
 }
 function allEvents(){
   const now=Date.now(),horizon=now+14*864e5;
   return [...calEv.map(e=>Object.assign({src:'g'},e)),...localEv.map(e=>Object.assign({src:'l'},e))]
-    .filter(e=>{const t=evStart(e).getTime();return isFinite(t)&&(e.allDay?t+864e5:(e.end?new Date(e.end).getTime():t+36e5))>now&&t<horizon})
+    .filter(e=>{const t=evStart(e).getTime();if(e.task)return isFinite(t)&&t<horizon;return isFinite(t)&&(e.allDay?t+864e5:(e.end?new Date(e.end).getTime():t+36e5))>now&&t<horizon})
     .sort((a,b)=>evStart(a)-evStart(b));
 }
 function renderEvents(){
@@ -664,24 +688,33 @@ function renderEvents(){
   const all=allEvents().slice(0,14);
   if(!all.length){const e=document.createElement('div');e.className='empty';e.textContent=S.calUrl?'Nothing coming up in the next two weeks.':'Nothing coming up. Add a calendar link in Settings, or tap Add.';box.appendChild(e)}
   all.forEach(e=>{
-    const r=document.createElement('div');r.className='ev';
+    const r=document.createElement('div');r.className='ev'+(e.task?' task':'');
     const w=document.createElement('div');w.className='w';w.textContent=whenText(e);
     const n=document.createElement('div');n.className='n';n.textContent=e.title||'(no title)';
     const s=document.createElement('i');s.className='src'+(e.src==='l'?' loc':'');
     r.append(w,n,s);
-    if(e.src==='l'){r.style.cursor='pointer';r.title='Tap to delete';r.onclick=()=>{localEv=localEv.filter(z=>z.id!==e.id);save('hub.events',localEv);renderEvents()}}
+    if(e.task||e.src==='l'){r.style.cursor='pointer';r.title=e.task?'Tap to mark done':'Tap to delete';r.onclick=()=>doneEv(e)}
     box.appendChild(r);
   });
   renderRibbon();
+}
+function doneEv(e){
+  if(e.src==='l'){localEv=localEv.filter(z=>z.id!==e.id);save('hub.events',localEv);renderEvents();return}
+  if(!e.id||!S.calUrl)return;
+  calEv=calEv.filter(z=>z.id!==e.id);renderEvents();
+  fetch(S.calUrl+(S.calUrl.includes('?')?'&':'?')+'action=done&id='+encodeURIComponent(e.id)+'&list='+encodeURIComponent(e.list)).then(pullCal).catch(()=>{});
 }
 $('addEvent').onclick=()=>{
   const d=new Date();$('eTitle').value='';$('eDate').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());$('eTime').value='';$('eventDlg').showModal();
 };
 $('eCancel').onclick=()=>$('eventDlg').close();
 $('eventForm').onsubmit=()=>{
-  const t=$('eTime').value,start=new Date($('eDate').value+'T'+(t||'00:00')+':00');
-  localEv.push({id:uid(),title:$('eTitle').value.trim(),start:start.toISOString(),allDay:!t});
-  save('hub.events',localEv);renderEvents();
+  const t=$('eTime').value,title=$('eTitle').value.trim(),start=new Date($('eDate').value+'T'+(t||'00:00')+':00'),task=$('eKind').value==='task';
+  const local=()=>{localEv.push({id:uid(),title:title,start:start.toISOString(),allDay:!t||task,task:task});save('hub.events',localEv);renderEvents()};
+  if(!S.calUrl){local();return}
+  const q='action='+(task?'addTask':'add')+'&title='+encodeURIComponent(title)+'&start='+encodeURIComponent(start.toISOString())+'&due='+$('eDate').value+'&allDay='+(t&&!task?'0':'1');
+  $('calNote').textContent='saving to Google…';
+  fetch(S.calUrl+(S.calUrl.includes('?')?'&':'?')+q,{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.ok)throw 0;pullCal()}).catch(()=>{local();$('calNote').textContent='saved here only, Google not reached. Update the script in Settings.'});
 };
 async function pullCal(){
   if(!S.calUrl||!/^https:\/\//.test(S.calUrl)){$('calNote').textContent='';return}
@@ -689,9 +722,9 @@ async function pullCal(){
     const r=await fetch(S.calUrl,{cache:'no-store'});
     const j=await r.json();
     if(!Array.isArray(j))throw new Error('shape');
-    calEv=j.filter(e=>e&&e.start).map(e=>({title:String(e.title||''),start:e.start,end:e.end,allDay:!!e.allDay}));
-    const d=new Date();$('calNote').textContent='· synced '+fmtTime(d.getHours(),d.getMinutes());
-  }catch(e){$('calNote').textContent='· calendar link did not return events'}
+    calEv=j.filter(e=>e&&e.start).map(e=>({title:String(e.title||''),start:e.task&&e.due?new Date(e.due+'T00:00:00').toISOString():e.start,end:e.end,allDay:!!e.allDay,task:!!e.task,id:e.id,list:e.list}));
+    const d=new Date();$('calNote').textContent='synced '+fmtTime(d.getHours(),d.getMinutes());
+  }catch(e){$('calNote').textContent='calendar link did not return events'}
   renderEvents();
 }
 
@@ -720,7 +753,7 @@ function renderRibbon(){
       el.textContent=(p[1]==='rise'?'sunrise ':'sunset ')+fmtTime(d.getHours(),d.getMinutes());box.appendChild(el);
     });
   }
-  allEvents().forEach(e=>{
+  allEvents().filter(e=>!e.task).forEach(e=>{
     const s=evStart(e).getTime(),en=e.end?new Date(e.end).getTime():s+36e5;
     if(e.allDay||en<now||s>=now+span)return;
     const l=clamp(pct(s),0,100),w=Math.max(1.2,(Math.min(en,now+span)-Math.max(s,now))/span*100);
@@ -801,7 +834,7 @@ const fSpd=kt=>kt==null?'':S.units==='av'?Math.round(kt)+' kt':Math.round(kt*1.8
 const airline=c=>AIR[(c||'').slice(0,3)]||'';
 
 let lastRad=0,radDirty=true,flights=[],routes=new Map(),announced=new Map(),bannerTimer=null,pulling=false,pullTimer=null,announcing=false;
-const trails=new Map();
+const trails=new Map(),V={z:1,x:0,y:0};
 const R={c:$('radar'),ctx:null,size:0,dpr:1,base:null,mpp:1,rpx:1,tiles:[],cache:new Map(),hit:[]};
 const PLANE=new Path2D('M12 2l1.8 7.2L22 13v2l-8.2-2.2L13 19l2.5 1.6V22L12 21l-3.5 1v-1.4L11 19l-.8-6.2L2 15v-2l8.2-3.8L12 2z');
 
@@ -845,19 +878,23 @@ function paintBase(){
 }
 function pt(lat,lon){
   const dx=(lon-S.lon)*111320*Math.cos(S.lat*RAD),dy=(lat-S.lat)*110574;
-  return [R.size/2+dx/R.mpp,R.size/2-dy/R.mpp];
+  return [R.size/2+V.x+dx/R.mpp*V.z,R.size/2+V.y-dy/R.mpp*V.z];
 }
 function drawRadar(ts){
   const ctx=R.ctx;if(!ctx||!R.base)return;
-  const s=R.size,c=s/2,rp=R.rpx;
+  const s=R.size,c=s/2,rp=R.rpx,k=V.z,cx=c+V.x,cy=c+V.y;
   ctx.setTransform(R.dpr,0,0,R.dpr,0,0);ctx.clearRect(0,0,s,s);
   ctx.drawImage(R.base,0,0,s,s);
+  ctx.fillStyle='rgba(6,10,24,.4)';ctx.beginPath();ctx.arc(c,c,rp,0,6.283);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(c,c,rp,0,6.283);ctx.stroke();
   ctx.lineWidth=1;
+  ctx.save();ctx.beginPath();ctx.arc(c,c,rp,0,6.283);ctx.clip();
   for(let i=1;i<=3;i++){
-    ctx.strokeStyle='rgba(255,255,255,'+(i===3?.3:.13)+')';ctx.beginPath();ctx.arc(c,c,rp*i/3,0,6.283);ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='10px "DM Sans",sans-serif';ctx.textAlign='left';
-    ctx.fillText(fDist(S.radiusKm*i/3),c+rp*i/3*.7071+4,c-rp*i/3*.7071-3);
+    const rr=rp*i/3*k;
+    ctx.strokeStyle='rgba(255,255,255,'+(i===3?.4:.22)+')';ctx.beginPath();ctx.arc(cx,cy,rr,0,6.283);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='500 11px "DM Sans",sans-serif';ctx.textAlign='left';
+    ctx.fillText(fDist(S.radiusKm*i/3),cx+rr*.7071+4,cy-rr*.7071-3);
   }
+  ctx.restore();
   for(let a=0;a<360;a+=30){
     const r0=rp,r1=rp+(a%90===0?0:6),rr=a*RAD;
     ctx.strokeStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.moveTo(c+Math.sin(rr)*(rp-6),c-Math.cos(rr)*(rp-6));ctx.lineTo(c+Math.sin(rr)*(rp),c-Math.cos(rr)*(rp));ctx.stroke();
@@ -865,11 +902,11 @@ function drawRadar(ts){
   ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='500 12px "DM Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   [['N',0],['E',90],['S',180],['W',270]].forEach(p=>{ctx.fillText(p[0],c+Math.sin(p[1]*RAD)*(rp+16),c-Math.cos(p[1]*RAD)*(rp+16))});
   ctx.textBaseline='alphabetic';
-  const ar=rp*S.alertKm/S.radiusKm;
-  ctx.save();ctx.setLineDash([5,6]);ctx.strokeStyle='rgba(255,196,107,.75)';ctx.fillStyle='rgba(255,196,107,.06)';ctx.beginPath();ctx.arc(c,c,ar,0,6.283);ctx.fill();ctx.stroke();ctx.restore();
+  const ar=rp*S.alertKm/S.radiusKm;ctx.save();ctx.beginPath();ctx.arc(c,c,rp,0,6.283);ctx.clip();
+  ctx.save();ctx.setLineDash([5,6]);ctx.strokeStyle='rgba(255,196,107,.75)';ctx.fillStyle='rgba(255,196,107,.06)';ctx.beginPath();ctx.arc(cx,cy,ar*k,0,6.283);ctx.fill();ctx.stroke();ctx.restore();
   const pr=1;
-  ctx.fillStyle='rgba(255,196,107,'+(.5*(1-pr))+')';ctx.beginPath();ctx.arc(c,c,5+pr*20,0,6.283);ctx.fill();
-  ctx.fillStyle='#ffc46b';ctx.beginPath();ctx.arc(c,c,5,0,6.283);ctx.fill();
+  ctx.fillStyle='rgba(255,196,107,'+(.5*(1-pr))+')';ctx.beginPath();ctx.arc(cx,cy,5+pr*20,0,6.283);ctx.fill();
+  ctx.fillStyle='#ffc46b';ctx.beginPath();ctx.arc(cx,cy,6,0,6.283);ctx.fill();
   R.hit=[];
   const nowMs=Date.now();
   flights.forEach((f,fi)=>{
@@ -891,22 +928,41 @@ function drawRadar(ts){
         ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b2[0],b2[1]);ctx.stroke();
       }
     }
-    ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(f.trk*RAD);ctx.scale(.9,.9);ctx.translate(-12,-12);
+    ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(f.trk*RAD);ctx.scale(1.2,1.2);ctx.translate(-12,-12);
     ctx.shadowColor=col;ctx.shadowBlur=10;ctx.fillStyle=col;ctx.fill(PLANE);ctx.restore();
     if(near){ctx.strokeStyle='rgba(255,196,107,'+(.6*(1-pr))+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p[0],p[1],10+pr*14,0,6.283);ctx.stroke()}
-    ctx.textAlign='left';ctx.font='500 11px "DM Sans",sans-serif';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=4;
+    ctx.textAlign='left';ctx.font='600 13px "DM Sans",sans-serif';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=4;
     if(fi<6)ctx.fillText(f.call||f.hex,p[0]+14,p[1]-1);
-    ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='10px "DM Sans",sans-serif';if(fi<6)ctx.fillText(fAltS(f.alt),p[0]+14,p[1]+11);
+    ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='12px "DM Sans",sans-serif';if(fi<6)ctx.fillText(fAltS(f.alt),p[0]+14,p[1]+11);
     ctx.shadowBlur=0;
     R.hit.push({hex:f.hex,x:p[0],y:p[1]});
   });
+  ctx.restore();
 }
-R.c.addEventListener('pointerdown',e=>{
-  const r=R.c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  let best=null,bd=34;
-  R.hit.forEach(h=>{const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}});
-  if(best)showFlight(best.hex);else $('banner').classList.remove('show');
+const ptrs=new Map();let drag=null,pinch=0;
+function clampV(){V.z=clamp(V.z,1,8);const m=R.rpx*(V.z-1)+R.rpx*.3;V.x=clamp(V.x,-m,m);V.y=clamp(V.y,-m,m);radDirty=true}
+function zoomBy(f){const z0=V.z;V.z=clamp(V.z*f,1,8);const r=V.z/z0;V.x*=r;V.y*=r;clampV()}
+$('zIn').onclick=()=>zoomBy(1.4);$('zOut').onclick=()=>zoomBy(1/1.4);$('zRe').onclick=()=>{V.z=1;V.x=V.y=0;radDirty=true};
+R.c.addEventListener('pointerdown',e=>{try{R.c.setPointerCapture(e.pointerId)}catch(x){}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,moved:false};pinch=0});
+R.c.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){const q=[...ptrs.values()],d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y);if(pinch)zoomBy(d/pinch);pinch=d;if(drag)drag.moved=true;return}
+  if(drag&&ptrs.size===1){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;if(drag.moved){V.x=drag.vx+dx;V.y=drag.vy+dy;clampV()}}
 });
+function endPtr(e){
+  if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
+  if(drag&&!drag.moved&&ptrs.size===0&&e.type==='pointerup')tapAt(e);
+  if(ptrs.size===0)drag=null;pinch=0;
+}
+R.c.addEventListener('pointerup',endPtr);R.c.addEventListener('pointercancel',endPtr);
+R.c.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1.15:1/1.15)},{passive:false});
+R.c.addEventListener('dblclick',()=>{V.z=1;V.x=V.y=0;radDirty=true});
+function tapAt(e){
+  const r=R.c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  let best=null,bd=36;
+  R.hit.forEach(h=>{const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}});
+  if(best)showFlight(best.hex);else hideBanner();
+}
 
 function setStatus(kind,txt){$('rstat').className=kind;$('stTxt').textContent=txt}
 async function pullFlights(){
@@ -939,13 +995,16 @@ function handleAircraft(list,src){
 }
 function renderList(){
   const box=$('flist');box.textContent='';
-  if(!flights.length){const n=document.createElement('div');n.className='fnone';n.textContent='No aircraft in range right now.';box.appendChild(n);return}
-  flights.slice(0,5).forEach(f=>{
+  const list=sleepOn?flights.filter(f=>f.dist<=S.alertKm):flights;
+  if(!list.length){if(!sleepOn){const n=document.createElement('div');n.className='fnone';n.textContent='No aircraft in range right now.';box.appendChild(n)}return}
+  const mk=(cl,t)=>{const e=document.createElement('div');e.className=cl;e.textContent=t;return e};
+  list.slice(0,8).forEach(f=>{
     const r=document.createElement('div');r.className='fp'+(f.dist<=S.alertKm?' near':'');
-    const c=document.createElement('div');c.className='c';c.textContent=f.call||f.hex;
-    const a=document.createElement('div');a.className='a';a.textContent=routes.get(f.call)||airline(f.call)||f.type||' ';
-    const k=document.createElement('div');k.className='k';k.textContent=fDist(f.dist)+' '+compass(f.dir)+' · '+fAltS(f.alt);
-    r.append(c,a,k);r.onclick=()=>showFlight(f.hex);box.appendChild(r);
+    const air=airN.get(f.call)||airline(f.call),vr=f.vr==null?'':f.vr>300?'climbing':f.vr<-300?'descending':'level';
+    const c=mk('c',f.call||f.hex);if(air){const sp2=document.createElement('span');sp2.textContent='  '+air;c.appendChild(sp2)}
+    r.append(c,mk('a',routes.get(f.call)||(rTried.has(f.call)?'Route not available':f.call?'Looking up route…':'No callsign')),
+      mk('b',[f.type,fAlt(f.alt)+(vr?', '+vr:''),fSpd(f.gs)].filter(Boolean).join(' · ')),mk('k',fDist(f.dist)+' '+compass(f.dir)));
+    r.onclick=()=>showFlight(f.hex);box.appendChild(r);
   });
 }
 const apCache={};
@@ -959,32 +1018,46 @@ async function airportName(c){
   const j=await plain('https://hexdb.io/api/v1/airport/icao/'+c);
   return apCache[c]=j&&(j.iata||j.airport)?((j.region_name||j.airport||'')+(j.iata?' ('+j.iata+')':'')).trim():c;
 }
+const airN=new Map(),rTried=new Set();
 async function fetchRoutes(list){
   for(const f of list){
     if(!f.call)continue;routes.set(f.call,routes.get(f.call)||'');
-    const j=await plain('https://hexdb.io/api/v1/route/icao/'+encodeURIComponent(f.call));
-    if(j&&j.route&&j.route.includes('-')){routes.set(f.call,(await Promise.all(j.route.split('-').map(airportName))).join(' to '));renderList()}
+    const j=await plain('https://api.adsbdb.com/v0/callsign/'+encodeURIComponent(f.call));
+    const fr=j&&j.response&&j.response.flightroute;
+    if(fr&&fr.origin&&fr.destination){
+      const o=fr.origin,d=fr.destination,nm=p=>(p.municipality||p.name||p.icao_code||'?')+(p.iata_code?' ('+p.iata_code+')':'');
+      if(fr.airline&&fr.airline.name)airN.set(f.call,fr.airline.name);
+      const ok=o.latitude==null||d.latitude==null||hav(o.latitude,o.longitude,f.lat,f.lon)+hav(f.lat,f.lon,d.latitude,d.longitude)<=1.3*hav(o.latitude,o.longitude,d.latitude,d.longitude)+120;
+      if(ok)routes.set(f.call,nm(o)+' to '+nm(d));
+    }else if(!j){
+      const h=await plain('https://hexdb.io/api/v1/route/icao/'+encodeURIComponent(f.call));
+      if(h&&h.route&&h.route.includes('-'))routes.set(f.call,(await Promise.all(h.route.split('-').map(airportName))).join(' to '));
+    }
+    rTried.add(f.call);renderList();
   }
 }
 function describe(f,full){
-  const air=airline(f.call),name=(air?air+' ':'')+(f.call||f.hex),route=routes.get(f.call)||'';
+  const air=airN.get(f.call)||airline(f.call),name=(air?air+' ':'')+(f.call||f.hex),route=routes.get(f.call)||'';
   const where=f.dist<2.5?'Overhead right now':fDist(f.dist)+' '+compass(f.dir)+' of you';
   const vr=f.vr==null?'':f.vr>300?', climbing':f.vr<-300?', descending':', level';
   const lines=full
     ?[route,[f.type,f.reg].filter(Boolean).join(' · '),fAlt(f.alt)+(f.gs!=null?' at '+fSpd(f.gs):'')+vr+', heading '+Math.round(f.trk)+'° '+compass(f.trk),where]
     :[route,where+' · '+fAlt(f.alt)];
-  const speech=name.replace(/(\d)/g,'$1 ')+'. '+(full?[route&&'Flying '+route,f.type,where,fAlt(f.alt)+(f.gs!=null?', '+fSpd(f.gs):'')].filter(Boolean).join('. '):where)+'.';
+const spAir=air||'An aircraft',spRoute=route?'from '+route.replace(/\s*\([A-Z]{3}\)/g,''):'';
+  const spAlt=f.alt==null?'':'at '+fAlt(f.alt).replace(/ ft$/,' feet').replace(/ m$/,' meters'),spVr=f.vr==null?'':f.vr>300?'climbing':f.vr<-300?'descending':'level';
+  const speech=[spAir+(spRoute?' flight '+spRoute:' flight nearby'),spAlt&&(spAlt+(spVr?', '+spVr:''))].filter(Boolean).join('. ')+'.';
   return {head:name,lines:lines.filter(Boolean),speech:speech};
 }
+function hideBanner(){clearTimeout(bannerTimer);$('banner').classList.remove('show');try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
 function showBanner(d,hold){
   const b=$('banner');b.textContent='';
   const h=document.createElement('div');h.className='h';h.textContent=d.head;b.appendChild(h);
   d.lines.forEach((l,i)=>{const p=document.createElement('p');if(i>0&&d.lines.length>2)p.className='d';p.textContent=l;b.appendChild(p)});
-  b.classList.add('show');clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('show'),hold||14000);
+  b.classList.add('show');clearTimeout(bannerTimer);bannerTimer=setTimeout(hideBanner,hold||14000);
 }
-document.addEventListener('pointerdown',e=>{const b=$('banner');if(b.classList.contains('show')&&!(e.target.closest&&e.target.closest('#banner,#radar,.fp')))b.classList.remove('show')});
+document.addEventListener('pointerdown',e=>{const b=$('banner');if((b.classList.contains('show')||(window.speechSynthesis&&speechSynthesis.speaking))&&!(e.target.closest&&e.target.closest('#banner,#radar,.fp,#bAlert')))hideBanner()});
 function showFlight(hex){const f=flights.find(z=>z.hex===hex);if(f)showBanner(describe(f,true),12000)}
-function speak(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function speak(t){try{if(!window.speechSynthesis||sleepOn)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 async function maybeAnnounce(){
   if(S.announce==='off'||announcing)return;
   const now=Date.now();
@@ -992,19 +1065,21 @@ async function maybeAnnounce(){
   const f=flights.find(z=>z.dist<=S.alertKm&&!announced.has(z.hex));
   if(!f)return;
   announcing=true;announced.set(f.hex,now);
+  if(S.announce==='ping'){speak('New plane in your region');announcing=false;return}
   if(f.call&&!routes.get(f.call))await Promise.race([fetchRoutes([f]),new Promise(r=>setTimeout(r,2500))]);
   const d=describe(f,S.detail==='full');
-  showBanner(d,S.detail==='full'?16000:9000);
-  if(S.announce==='voice')speak(d.speech);
+  if(S.announce!=='voiceonly')showBanner(d,S.detail==='full'?16000:9000);
+  if(S.announce==='voice'||S.announce==='voiceonly')speak(d.speech);
   announcing=false;
 }
 function renderToggles(){
-  $('bAlert').textContent='Alerts: '+(S.announce==='off'?'off':S.announce==='voice'?'banner and voice':'banner');
+  $('bAlert').textContent='Alerts: '+({off:'off',banner:'banner',voice:'banner and voice',voiceonly:'voice only',ping:'new plane chime'}[S.announce]||'banner');
   $('bAlert').classList.toggle('on',S.announce!=='off');
   $('bDetail').textContent='Detail: '+(S.detail==='full'?'full':'short');
   $('bDetail').classList.toggle('on',S.detail==='full');
 }
-$('bAlert').onclick=()=>{S.announce=S.announce==='off'?'banner':S.announce==='banner'?'voice':'off';saveS();renderToggles();if(S.announce==='voice')speak('Voice alerts on')};
+const AO=['off','banner','voice','voiceonly','ping'];
+$('bAlert').onclick=()=>{S.announce=AO[(AO.indexOf(S.announce)+1)%AO.length];saveS();renderToggles();if(S.announce==='ping')speak('New plane in your region');else if(S.announce==='voice'||S.announce==='voiceonly')speak('Voice alerts on')};
 $('bDetail').onclick=()=>{S.detail=S.detail==='full'?'short':'full';saveS();renderToggles()};
 function schedulePull(){clearInterval(pullTimer);pullTimer=setInterval(pullFlights,Math.max(S.refresh,30)*1000)}
 
@@ -1039,7 +1114,7 @@ async function spToken(){
     t={access:j.access_token,refresh:j.refresh_token||t.refresh,exp:Date.now()+j.expires_in*1000};save(SPK,t);return t.access;
   }catch(e){return null}
 }
-let spTab='playlists',spData={},spDev=null;
+let spHold=0,spTab='playlists',spData={},spDev=null;
 const mmss=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+pad(s%60)};
 const IC={prev:'M6 5v14M19 5L9 12l10 7z',next:'M18 5v14M5 5l10 7-10 7z',play:'M7 4l13 8-13 8z',pause:'M8 5v14M16 5v14',shuf:'M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3',rep:'M4 11V9a3 3 0 013-3h12M16 3l3 3-3 3M20 13v2a3 3 0 01-3 3H5M8 21l-3-3 3-3'};
 const ico=n=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[n]+'"/></svg>';
@@ -1055,6 +1130,7 @@ async function spPut(path,body){
 }
 function spSay(t){const m=$('spMsg');if(m)m.textContent=t||''}
 async function spPoll(){
+  if(Date.now()<spHold)return;
   const r=await spApi('GET','me/player');
   if(r.s===200&&r.j&&r.j.item){
     const i=r.j.item,d=r.j.device||{};
@@ -1065,6 +1141,13 @@ async function spPoll(){
   renderSpNow();
 }
 const spAfter=()=>setTimeout(spPoll,500);
+async function spCmd(method,path,msg){
+  spHold=Date.now()+900;spSay(msg===undefined?'Working…':msg);
+  const r=await spApi(method,path);
+  if(r.s>=300||r.s===0){spHold=0;spSay(r.s===404?'No active device. Open Spotify or pick one under Devices.':r.s===403?'Spotify refused that. It may need Premium, or this device does not allow it.':'Could not reach Spotify. Try again.')}
+  else spSay('');
+  setTimeout(spPoll,1000);setTimeout(spPoll,2500);return r;
+}
 function renderSp(){
   const box=$('sp');box.textContent='';
   if(!load(SPK,null)){
@@ -1075,16 +1158,18 @@ function renderSp(){
   }
   box.className='';
   box.innerHTML='<div class="np"><div class="nh"><div class="art" id="spArt"></div><div class="nt"><div class="tt" id="spTt"></div><div class="ar" id="spAr"></div></div></div><div class="nc"><div class="bar" id="spBar"><b id="spFill"></b></div><div class="tm"><span id="spPos">0:00</span><span id="spLen">0:00</span></div>'
-   +'<div class="ctr"><button type="button" id="spShuf" aria-label="Shuffle">'+ico('shuf')+'</button><button type="button" id="spPrev" aria-label="Previous">'+ico('prev')+'</button><button type="button" id="spPlay" class="pri big" aria-label="Play or pause"></button><button type="button" id="spNext" aria-label="Next">'+ico('next')+'</button><button type="button" id="spRep" aria-label="Repeat">'+ico('rep')+'</button></div>'
-   +'<div class="util"><input type="range" id="spVol" min="0" max="100" aria-label="Volume"></div></div></div><div class="browse">'
+   +'<div class="ctr"><button type="button" id="spShuf" aria-label="Shuffle">'+ico('shuf')+'</button><button type="button" id="spPrev" aria-label="Previous">'+ico('prev')+'</button><button type="button" id="spPlay" class="pri big" aria-label="Play or pause"></button><button type="button" id="spNext" aria-label="Next">'+ico('next')+'</button><button type="button" id="spRep" aria-label="Repeat">'+ico('rep')+'<b class="rb" id="spRepB" hidden>1</b></button></div>'
+   +'<div class="util"><input type="range" id="spVol" min="0" max="100" aria-label="Volume"><span id="spVolN"></span></div></div></div><div class="browse">'
    +'<div class="tabs" id="spTabs"></div><input type="search" id="spQ" placeholder="Search songs, albums, playlists" hidden><div id="spMsg"></div><div class="bl" id="spList"></div></div>';
   const tabs=[['playlists','Playlists'],['recent','Recent'],['top','Top songs'],['search','Search'],['devices','Devices']];
   tabs.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t[1];b.dataset.t=t[0];b.onclick=()=>spLoad(t[0]);$('spTabs').appendChild(b)});
-  $('spPlay').onclick=async()=>{const r=await spApi('PUT','me/player/'+(sp&&sp.playing?'pause':'play'));if(r.s===404)spLoad('devices');spAfter()};
-  $('spPrev').onclick=()=>{spApi('POST','me/player/previous');spAfter()};$('spNext').onclick=()=>{spApi('POST','me/player/next');spAfter()};
-  $('spShuf').onclick=()=>{spApi('PUT','me/player/shuffle?state='+!(sp&&sp.shuf));spAfter()};
-  $('spRep').onclick=()=>{const n={off:'context',context:'track',track:'off'}[(sp&&sp.rep)||'off'];spApi('PUT','me/player/repeat?state='+n);spAfter()};
-  let vt=null;$('spVol').oninput=e=>{clearTimeout(vt);vt=setTimeout(()=>spApi('PUT','me/player/volume?volume_percent='+e.target.value),250)};
+  const nowPos=()=>sp&&!sp.idle?Math.min(sp.dur,sp.prog+(sp.playing?Date.now()-sp.at:0)):0;
+  $('spPlay').onclick=()=>{let want=true;if(sp&&!sp.idle){sp.prog=nowPos();sp.at=Date.now();sp.playing=!sp.playing;want=sp.playing;renderSpNow()}spCmd('PUT','me/player/'+(want?'play':'pause')).then(r=>{if(r.s===404)spLoad('devices')})};
+  $('spPrev').onclick=()=>{if(sp&&!sp.idle){sp.prog=0;sp.at=Date.now();tickSpotify()}spCmd('POST','me/player/previous')};
+  $('spNext').onclick=()=>spCmd('POST','me/player/next','Skipping…');
+  $('spShuf').onclick=()=>{const v=!(sp&&sp.shuf);if(sp)sp.shuf=v;renderSpNow();spCmd('PUT','me/player/shuffle?state='+v)};
+  $('spRep').onclick=()=>{const n={off:'context',context:'track',track:'off'}[(sp&&sp.rep)||'off'];if(sp)sp.rep=n;renderSpNow();spCmd('PUT','me/player/repeat?state='+n)};
+  let vt=null;$('spVol').oninput=e=>{const v=e.target.value;if(sp)sp.vol=Number(v);$('spVolN').textContent=v+'%';spHold=Date.now()+1500;clearTimeout(vt);vt=setTimeout(()=>spCmd('PUT','me/player/volume?volume_percent='+v,''),150)};
   $('spBar').onclick=e=>{if(!sp||sp.idle)return;const r=e.currentTarget.getBoundingClientRect();spApi('PUT','me/player/seek?position_ms='+Math.round((e.clientX-r.left)/r.width*sp.dur));sp.prog=Math.round((e.clientX-r.left)/r.width*sp.dur);sp.at=Date.now();tickSpotify()};
   $('spQ').onkeydown=e=>{if(e.key==='Enter')spSearch(e.target.value.trim())};
   renderSpNow();spLoad(spTab);
@@ -1097,8 +1182,8 @@ function renderSpNow(){
   const a=!idle&&sp.art?'url("'+sp.art+'")':'none';
   $('spArt').style.backgroundImage=a;$('sp').style.setProperty('--art',a);
   $('spPlay').innerHTML=ico(!idle&&sp.playing?'pause':'play');
-  $('spShuf').classList.toggle('on',!idle&&sp.shuf);$('spRep').classList.toggle('on',!idle&&sp.rep!=='off');
-  if(!idle&&sp.vol!=null&&document.activeElement!==$('spVol'))$('spVol').value=sp.vol;
+  $('spShuf').classList.toggle('on',!idle&&sp.shuf);$('spRep').classList.toggle('on',!idle&&sp.rep!=='off');$('spRepB').hidden=idle||sp.rep!=='track';$('spRep').title=idle?'Repeat':sp.rep==='track'?'Repeating this song':sp.rep==='context'?'Repeating all':'Repeat off';
+  $('spVol').disabled=idle||sp.vol==null;$('spVolN').textContent=(!idle&&sp.vol!=null)?sp.vol+'%':'';if(!idle&&sp.vol!=null&&document.activeElement!==$('spVol'))$('spVol').value=sp.vol;
   tickSpotify();
 }
 function tickSpotify(){
@@ -1180,6 +1265,7 @@ function readForm(){
   S.spId=$('sSp').value.trim();S.calUrl=$('sCal').value.trim();S.relay=$('sRelay').value.trim();S.fr24=$('sFr').value.trim();S.showSec=$('sSec').checked;
 }
 $('gear').onclick=openSettings;
+$('sleepBtn').onclick=()=>setSleep(true);$('wake').onclick=()=>setSleep(false);
 $('sTest').onclick=()=>{readForm();saveS();$('diag').textContent='Testing…';pullFlights()};
 $('sClose').onclick=()=>$('setDlg').close();
 $('sGeo').onclick=()=>{
@@ -1199,7 +1285,7 @@ function frame(ts){
   const gap=S.fx?50:1000;
   if(ts-lastFrame>=gap){
     const dt=Math.min(.2,(ts-lastFrame)/1000);lastFrame=ts;
-    guard(drawFx)(ts,S.fx?dt:0);if(radDirty||ts-lastRad>2000){lastRad=ts;radDirty=false;guard(drawRadar)(ts)}
+    guard(drawFx)(ts,S.fx&&!sleepOn?dt:0);if(radDirty||ts-lastRad>2000){lastRad=ts;radDirty=false;guard(drawRadar)(ts)}
   }
   requestAnimationFrame(frame);
 }
@@ -1219,7 +1305,7 @@ if(window.ResizeObserver)new ResizeObserver(()=>sizeRadar()).observe($('radarWra
   pullFlights();schedulePull();
   pullWeather();setInterval(pullWeather,15*60000);
   pullCal();setInterval(pullCal,5*60000);
-  spPoll();setInterval(spPoll,5000);
+  spPoll();setInterval(spPoll,3000);
   setInterval(keepAwake,5*60000);
   requestAnimationFrame(frame);
 })();
